@@ -32,6 +32,8 @@ Sources/
 
 SelfTest is a plain executable because XCTest needs Xcode. Debug builds can save a picture of each screen with `.build/debug/GitBar --snapshots <folder>`. This commits and merges in the selected repository, so use one you can throw away.
 
+The website is plain HTML, CSS and JavaScript in `docs`, with no build step. Preview it with `python3 -m http.server -d docs`.
+
 ## Code style
 
 - No comments. Use clear names and small functions, and put background that can't be seen in the code in this file.

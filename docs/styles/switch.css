@@ -1,0 +1,106 @@
+.switch {
+  display: grid;
+  gap: 40px;
+  padding-block: clamp(72px, 10vw, 128px);
+}
+
+.switch-diff {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  font: 400 clamp(0.8rem, 0.7rem + 0.45vw, 1.02rem) / 1.5 var(--mono);
+}
+
+.switch-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  padding: 12px 20px;
+  color: var(--muted);
+}
+
+.switch-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.switch-pair > * {
+  display: grid;
+  grid-template-columns: 1.6em minmax(0, 1fr);
+  padding: 13px 20px;
+  border-top: 1px solid var(--surface);
+}
+
+.switch-old {
+  background: var(--del-bg);
+}
+
+.switch-old::before {
+  content: "−";
+  color: var(--del);
+}
+
+.switch-new {
+  background: var(--add-bg);
+}
+
+.switch-new::before {
+  content: "+";
+  color: var(--add);
+}
+
+.scale {
+  display: grid;
+  gap: 12px;
+}
+
+.scale-row {
+  display: grid;
+  grid-template-columns: 130px minmax(0, 1fr) 64px;
+  gap: 16px;
+  align-items: center;
+}
+
+.scale-row i {
+  width: var(--size);
+  height: 22px;
+  border-radius: 3px;
+  background: var(--graph);
+}
+
+.scale-row b {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.is-gitbar i {
+  border-radius: 1px;
+  background: var(--accent);
+}
+
+figcaption {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+@media (max-width: 720px) {
+  .switch-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .switch-new {
+    border-top: 0;
+  }
+
+  .scale-row {
+    grid-template-columns: 1fr auto;
+    gap: 4px 12px;
+  }
+
+  .scale-row i {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+}

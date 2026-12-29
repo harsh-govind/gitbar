@@ -1,0 +1,69 @@
+@font-face {
+  font-family: "Geist";
+  src: url("../fonts/geist.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("../fonts/jetbrains-mono.woff2") format("woff2");
+  font-weight: 100 800;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+  --bg: #eef1f6;
+  --surface: #fbfcfe;
+  --ink: #10141c;
+  --muted: #566073;
+  --line: #d3d9e4;
+  --accent: #1a66e0;
+  --accent-ink: #ffffff;
+  --graph: #c2cddf;
+  --add: #0c7a3e;
+  --add-bg: #d9f2e2;
+  --add-strong: #a9e0bd;
+  --del: #b4232c;
+  --del-bg: #fbe2e2;
+  --del-strong: #f3b9ba;
+  --warn: #a85b00;
+  --panel: #ffffff;
+  --panel-side: #f1f3f7;
+  --panel-line: #dfe3ea;
+  --bar: rgb(250 251 253 / 82%);
+  --pick: #cfe0fc;
+  --shadow: 0 0 0 1px rgb(16 20 28 / 10%), 0 24px 60px -12px rgb(28 45 80 / 32%);
+  --font: "Geist", -apple-system, system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+  --system: -apple-system, system-ui, sans-serif;
+  --bar-height: 34px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #0c0f15;
+    --surface: #141922;
+    --ink: #edf0f6;
+    --muted: #98a3b6;
+    --line: #262d3a;
+    --accent: #5b9cff;
+    --accent-ink: #07101f;
+    --graph: #202a3c;
+    --add: #5fd08a;
+    --add-bg: #12301f;
+    --add-strong: #1e5a37;
+    --del: #ff8a86;
+    --del-bg: #361a1d;
+    --del-strong: #692b2f;
+    --warn: #f0a94b;
+    --panel: #1b1f27;
+    --panel-side: #232832;
+    --panel-line: #343b48;
+    --bar: rgb(20 24 32 / 80%);
+    --pick: #24427a;
+    --shadow: 0 0 0 1px rgb(255 255 255 / 10%), 0 28px 70px -10px rgb(0 0 0 / 70%);
+  }
+}

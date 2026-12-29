@@ -1,0 +1,50 @@
+.install {
+  display: grid;
+  gap: 32px;
+  padding-block: clamp(64px, 8vw, 104px);
+  border-top: 1px solid var(--line);
+}
+
+.install-ways {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px 20px;
+}
+
+.install-ways > div {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  min-width: 0;
+}
+
+.install-ways > :last-child {
+  grid-column: 1 / -1;
+}
+
+.note {
+  max-width: 68ch;
+  font-size: 0.95rem;
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 32px;
+  justify-content: space-between;
+  padding-block: 32px 48px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.footer p:last-child {
+  display: flex;
+  gap: 20px;
+}
+
+@media (max-width: 720px) {
+  .install-ways {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

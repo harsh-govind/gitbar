@@ -1,0 +1,90 @@
+.menubar {
+  position: sticky;
+  z-index: 20;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--bar-height);
+  padding-inline: 20px;
+  background: var(--bar);
+  -webkit-backdrop-filter: blur(24px) saturate(1.6);
+  backdrop-filter: blur(24px) saturate(1.6);
+  font: 400 13.5px/1 var(--system);
+}
+
+.menubar-menus,
+.menubar-status {
+  display: flex;
+  align-items: center;
+  height: 100%;
+}
+
+.menubar a {
+  display: flex;
+  align-items: center;
+  height: 24px;
+  padding-inline: 10px;
+  border-radius: 5px;
+  text-decoration: none;
+}
+
+.menubar a:hover {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.menubar .menubar-name {
+  margin-left: -10px;
+  font-weight: 700;
+}
+
+.menubar-status {
+  gap: 12px;
+}
+
+.menubar time {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.status-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 26px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+}
+
+.status-icon[aria-expanded="true"],
+.status-icon:hover {
+  background: color-mix(in srgb, var(--ink) 14%, transparent);
+}
+
+.status-dot {
+  position: absolute;
+  right: 6px;
+  bottom: 4px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  transition: scale 0.25s;
+}
+
+.status-dot.is-clear {
+  scale: 0;
+}
+
+@media (max-width: 720px) {
+  .menubar {
+    padding-inline: 16px;
+  }
+
+  .menubar a:not(.menubar-name, [href="#install"], [href^="https"]) {
+    display: none;
+  }
+}

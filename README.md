@@ -1,12 +1,14 @@
-<img src="docs/icon.png" width="96" alt="">
+<img src="docs/images/icon.png" width="96" alt="">
 
 # GitBar
+
+**[gitbar.devs.dev](https://gitbar.devs.dev)**
 
 A git client that lives in the macOS menu bar. Click the icon, review your changes, commit, push, and get back to work.
 
 It's a native Swift app with no Dock icon and no dependencies. It runs the `git` already on your Mac.
 
-![Choosing which lines of a file to commit](docs/changes.png)
+![Choosing which lines of a file to commit](docs/images/changes.png)
 
 ## Install
 
@@ -46,9 +48,9 @@ GitBar needs macOS 14 or later, on Apple silicon or Intel. It also needs git, wh
 - **Syncing:** fetch, pull, push and force push with lease.
 - **Pull requests:** list, check out and create them, see whether their checks passed, and get a notification when yours finish.
 
-![Comparing two versions side by side](docs/side-by-side.png)
+![Comparing two versions side by side](docs/images/side-by-side.png)
 
-![Resolving a merge conflict](docs/conflict.png)
+![Resolving a merge conflict](docs/images/conflict.png)
 
 ### Signing in
 
