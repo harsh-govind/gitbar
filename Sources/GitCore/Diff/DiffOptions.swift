@@ -1,9 +1,15 @@
 public struct DiffOptions: Equatable, Sendable {
-    public var ignoresWhitespace: Bool
+    public static let defaultContext = 3
 
-    public init(ignoresWhitespace: Bool = false) {
+    public var ignoresWhitespace: Bool
+    public var context: Int
+
+    public init(ignoresWhitespace: Bool = false, context: Int = defaultContext) {
         self.ignoresWhitespace = ignoresWhitespace
+        self.context = context
     }
 
-    var flags: [String] { ignoresWhitespace ? ["--ignore-all-space"] : [] }
+    var flags: [String] {
+        ["--unified=\(context)"] + (ignoresWhitespace ? ["--ignore-all-space"] : [])
+    }
 }

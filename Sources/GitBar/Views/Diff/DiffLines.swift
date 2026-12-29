@@ -9,6 +9,12 @@ struct DiffLines: View {
     private var canPick: Bool { !isCommitted && store.canPickLines }
 
     var body: some View {
+        ScrollViewReader { proxy in
+            lines.onChange(of: diff) { scrollToExpanded(proxy) }
+        }
+    }
+
+    private var lines: some View {
         ScrollView {
             LazyVStack(spacing: 0) {
                 if store.sideBySide {
@@ -19,6 +25,14 @@ struct DiffLines: View {
             }
             .padding(.bottom, 12)
         }
+    }
+
+    private func scrollToExpanded(_ proxy: ScrollViewProxy) {
+        guard let expanded = store.expanded, diff.options.context == expanded.context,
+            let change = diff.change(at: expanded.changeIndex)
+        else { return }
+        let row = store.diffRows.first { $0.left?.id == change || $0.right?.id == change }
+        proxy.scrollTo(store.sideBySide ? row?.id ?? change : change, anchor: .center)
     }
 
     @ViewBuilder private func row(_ row: DiffRow) -> some View {
@@ -45,7 +59,11 @@ struct DiffLines: View {
 
     @ViewBuilder private func line(_ line: DiffLine, side: DiffSide = .both) -> some View {
         if line.kind == .hunk {
-            HunkHeader(text: line.text, isPickable: canPick) {
+            HunkHeader(
+                text: line.text,
+                isPickable: canPick,
+                expand: store.canExpandDiff ? { store.expandDiff(hunk: line.id) } : nil
+            ) {
                 store.toggle(lines: diff.changes(inHunk: line.id))
             }
         } else {

@@ -1,8 +1,6 @@
 import GitCore
 
 extension Store {
-    var diffOptions: DiffOptions { DiffOptions(ignoresWhitespace: hidesWhitespace) }
-
     func loadDiff() {
         diffTask?.cancel()
         let g = git
@@ -21,7 +19,7 @@ extension Store {
             diffFile = nil
             return
         }
-        let options = diffOptions
+        let options = options(for: file)
         diffTask = Task {
             do {
                 let d =
@@ -49,16 +47,8 @@ extension Store {
         }
     }
 
-    func carryPartial(_ path: String, to d: FileDiff) {
-        guard let p = partial[path], p.diff != d else { return }
-        var left = p.diff.lines.filter { p.excluded.contains($0.id) }.map(\.raw)
-        var ids: Set<Int> = []
-        for l in d.lines where l.isChange {
-            if let i = left.firstIndex(of: l.raw) {
-                left.remove(at: i)
-                ids.insert(l.id)
-            }
-        }
-        setPartial(path, d, ids)
+    func carryPartial(_ path: String, to diff: FileDiff) {
+        guard let pick = partial[path], pick.diff != diff else { return }
+        setPartial(path, diff, diff.carry(pick.excluded, from: pick.diff))
     }
 }

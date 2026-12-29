@@ -55,6 +55,9 @@
             store.hidesWhitespace = true
             await capture("whitespace-hidden")
             store.hidesWhitespace = false
+            await pause(500)
+            store.expandDiff(hunk: 0)
+            await capture("expanded")
         }
 
         private func captureFoldoutsAndSheets() async {

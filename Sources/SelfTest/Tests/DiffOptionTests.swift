@@ -17,6 +17,8 @@ func testDiffOptions(_ report: Report) async throws {
             == ["end", "finish"],
         "whitespace changes can be hidden"
     )
+    try await testContext(report, fixture)
+    fixture.write("code.txt", "if a {\n    b\n}\nfinish\n")
     try await git.commit(message: "change", files: [file])
     let commit = try await git.log()[0]
     report.check(
