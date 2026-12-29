@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Open GitBar from any app with ⌃⌥G, or a shortcut you choose.
+- A settings screen for the shortcut, editor, terminal and login.
+- Closing the window returns you to the app you came from.
+
 ## 1.0.0
 
 First release: changes, partial commits, branches, merging, history, stashes, syncing and pull requests, from the menu bar.

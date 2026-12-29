@@ -220,11 +220,7 @@ struct MoreMenu: View {
                 Button("Repository settings…") { store.sheet = .repoSettings }
                 Divider()
             }
-            Picker("Editor", selection: Binding(get: { store.editor?.id ?? "" }, set: { store.editorID = $0 })) {
-                ForEach(store.installedEditors) { Text($0.name).tag($0.id) }
-            }
-            Picker("Terminal", selection: $store.terminalID) { ForEach(store.installedTerminals) { Text($0.name).tag($0.id) } }
-            Toggle("Open at login", isOn: Binding(get: { store.opensAtLogin }, set: { _ in store.toggleLogin() }))
+            Button("GitBar settings…") { store.sheet = .appSettings }
             Divider()
             Button("Quit GitBar") { NSApp.terminate(nil) }
         } label: { Image(systemName: "ellipsis") }
@@ -272,6 +268,7 @@ struct Shortcuts: View {
             Button("") { store.push() }.keyboardShortcut("p")
             Button("") { store.pull() }.keyboardShortcut("p", modifiers: [.command, .shift])
             Button("") { store.openInEditor() }.keyboardShortcut("e")
+            Button("") { store.sheet = .appSettings }.keyboardShortcut(",")
         }
         .opacity(0).accessibilityHidden(true).allowsHitTesting(false).disabled(store.sheet != nil)
     }

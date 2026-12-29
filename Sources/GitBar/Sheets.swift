@@ -28,6 +28,7 @@ struct SheetHost: View {
         case let .create(p): CreateSheet(path: p)
         case .publishRepo: PublishSheet()
         case .repoSettings: SettingsSheet()
+        case .appSettings: AppSettingsSheet()
         case let .confirm(c):
             SheetBody(title: c.title, message: c.message) {} actions: {
                 Button(c.button, role: c.destructive ? .destructive : nil) { store.sheet = nil; c.action() }

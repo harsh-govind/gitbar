@@ -16,6 +16,13 @@ extension AppDelegate {
         }
         Task {
             try? await Task.sleep(for: .seconds(1))
+            print("shortcut registered:", HotKey.shared.register(s.shortcut))
+            for _ in 0..<2 {
+                HotKey.shared.action()
+                try? await Task.sleep(for: .milliseconds(700))
+                print("after shortcut, visible:", self.panel.isVisible, "app hidden:", NSApp.isHidden)
+            }
+            s.sheet = .appSettings; await shot("0-settings"); s.sheet = nil
             s.selection = ["src/forecast.js"]
             await shot("1-changes")
             if let d = s.diff, let l = d.lines.first(where: { $0.kind == .add }) { s.toggle(lines: [l.id]) }

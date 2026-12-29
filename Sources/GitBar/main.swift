@@ -14,7 +14,7 @@ final class Panel: NSPanel {
 final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDelegate {
     let store = Store()
     private var item: NSStatusItem!
-    private var panel: Panel!
+    private(set) var panel: Panel!
     private var monitor: Any?
     private var autoHidden = Date.distantPast
 
@@ -30,6 +30,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         item.button?.sendAction(on: [.leftMouseDown, .rightMouseDown])
         buildPanel()
 
+        HotKey.shared.action = { [weak self] in
+            guard let self else { return }
+            if panel.isVisible && panel.isKeyWindow { hide() } else { show() }
+        }
+        HotKey.shared.register(store.shortcut)
         store.hidePanel = { [weak self] in self?.hide() }
         Task { await Shell.loadLoginPath() }
         monitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in
@@ -114,6 +119,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         let x = min(max(anchor.midX - size.width / 2, area.minX + 8), area.maxX - size.width - 8)
         let top = min(anchor.minY, area.maxY) - 5
         panel.setFrame(NSRect(x: x, y: top - size.height, width: size.width, height: size.height), display: true)
+        NSApp.unhideWithoutActivation()
         NSApp.activate(ignoringOtherApps: true)
         panel.makeKeyAndOrderFront(nil)
         item.button?.highlight(true)
@@ -123,6 +129,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
     func hide() {
         panel.orderOut(nil)
         item.button?.highlight(false)
+        // Hand the keyboard back to the app that was in front.
+        if NSApp.isActive { NSApp.hide(nil) }
         store.panelVisible = false
     }
 

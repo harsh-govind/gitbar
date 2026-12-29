@@ -26,7 +26,7 @@ enum Sheet {
     case newBranch(from: String?, label: String)
     case rename(Branch), deleteBranch(Branch), switching(Branch)
     case merge(MergeMode)
-    case clone, create(String), publishRepo, repoSettings, tag(Commit)
+    case clone, create(String), publishRepo, repoSettings, appSettings, tag(Commit)
     case confirm(Confirm)
 }
 
@@ -53,6 +53,7 @@ final class Store: ObservableObject {
     @Published var pinned = UserDefaults.standard.bool(forKey: "pinned") { didSet { UserDefaults.standard.set(pinned, forKey: "pinned") } }
     @Published var editorID = UserDefaults.standard.string(forKey: "editor") ?? "" { didSet { UserDefaults.standard.set(editorID, forKey: "editor") } }
     @Published var terminalID = UserDefaults.standard.string(forKey: "terminal") ?? "com.apple.Terminal" { didSet { UserDefaults.standard.set(terminalID, forKey: "terminal") } }
+    @Published private(set) var shortcut = Shortcut.saved
     @Published var opensAtLogin = SMAppService.mainApp.status == .enabled
     @Published var tab = Tab.changes { didSet { if tab != oldValue { tabChanged() } } }
     @Published var foldout: Foldout?
@@ -64,6 +65,8 @@ final class Store: ObservableObject {
     let installedEditors = Editor.editors.filter { $0.appURL != nil }
     let installedTerminals = Editor.terminals.filter { $0.appURL != nil }
     var hidePanel: () -> Void = {}
+    /// nil when run outside the app bundle, as in development.
+    let version = Bundle.main.bundleIdentifier == nil ? nil : Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String
     var choosingFile = false
     var panelVisible = false { didSet { if panelVisible != oldValue { visibilityChanged() } } }
 
@@ -628,6 +631,14 @@ final class Store: ObservableObject {
     func copy(_ s: String) {
         NSPasteboard.general.clearContents(); NSPasteboard.general.setString(s, forType: .string)
         say("Copied")
+    }
+    func setShortcut(_ s: Shortcut?) {
+        guard HotKey.shared.register(s) else {
+            HotKey.shared.register(shortcut)
+            say("\(s?.label ?? "") is already used by another app")
+            return
+        }
+        shortcut = s; Shortcut.saved = s
     }
     func toggleLogin() {
         do { if opensAtLogin { try SMAppService.mainApp.unregister() } else { try SMAppService.mainApp.register() } }

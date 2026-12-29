@@ -43,6 +43,7 @@ GitBar has no login of its own. It uses the credentials git already has (keychai
 
 | Shortcut | Action |
 |---|---|
+| ⌃⌥G | Open or close GitBar from any app |
 | ⌘1 / ⌘2 | Changes / History |
 | ⌘T / ⌘B | Repositories / Branches |
 | ⌘O | Add folder |
@@ -51,9 +52,10 @@ GitBar has no login of its own. It uses the credentials git already has (keychai
 | ⌘P / ⇧⌘P | Push / Pull |
 | ⌘R | Refresh |
 | ⌘E | Open in editor |
+| ⌘, | Settings |
 | Esc | Close the top layer, then the window |
 
-Right-click the menu bar icon for Add Folder, Open at Login and Quit.
+You can change ⌃⌥G in settings. Right-click the menu bar icon for Add Folder, Open at Login and Quit.
 
 ## Privacy
 
