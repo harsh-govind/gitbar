@@ -1,0 +1,15 @@
+# GitBar
+
+> A free, open source Git client for Mac that lives in the menu bar. Native Swift, 8 MB, MIT licensed. A small alternative to GitHub Desktop.
+
+- Install: `brew install harsh-govind/tap/gitbar`
+- Requires macOS 14 or later, on Apple silicon or Intel
+- Works with any git remote. Pull requests and publishing need GitHub and the gh command line tool
+- The app has no account, no analytics and no AI features
+
+## Links
+
+- [Website](https://gitbar.devs.dev/)
+- [Source code](https://github.com/harsh-govind/gitbar)
+- [Changelog](https://github.com/harsh-govind/gitbar/blob/main/CHANGELOG.md)
+- [Latest release](https://github.com/harsh-govind/gitbar/releases/latest)

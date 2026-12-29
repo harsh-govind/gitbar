@@ -79,7 +79,7 @@ You can change ⌃⌥G in settings. Right-click the menu bar icon for Add Folder
 
 ## Privacy
 
-There is no analytics, account or server. GitBar connects to your git remotes, to GitHub through `gh` if you use it, and to GitHub once a day to look for a new version. You can turn that last one off in settings. Updates are signed, and GitBar refuses any that don't match. While the window is open, it fetches the current repository about every 10 minutes.
+The app has no analytics, account or server. The website counts visits with PostHog, without cookies. GitBar connects to your git remotes, to GitHub through `gh` if you use it, and to GitHub once a day to look for a new version. You can turn that last one off in settings. Updates are signed, and GitBar refuses any that don't match. While the window is open, it fetches the current repository about every 10 minutes.
 
 ## Contributing
 

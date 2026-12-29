@@ -15,6 +15,10 @@ const SHELL = `
     <div class="diff" tabindex="0" aria-label="Changes in the selected file"></div>
   </div>`;
 
+function announce(step) {
+  document.dispatchEvent(new CustomEvent("demo", { detail: step }));
+}
+
 export function startPanel() {
   const panel = document.getElementById("panel");
   const icon = document.getElementById("status-icon");
@@ -62,7 +66,10 @@ export function startPanel() {
     const button = target.closest("button");
     if (!button || button.type === "submit") return;
     const { action, tab, file, line } = button.dataset;
-    if (action === "push") push(state);
+    if (action === "push") {
+      push(state);
+      announce("pushed");
+    }
     if (action === "reset") state = createState();
     if (tab) state.tab = tab;
     if (file) state.selected = file;
@@ -85,6 +92,7 @@ export function startPanel() {
   find(".commit-box").addEventListener("submit", (event) => {
     event.preventDefault();
     commit(state);
+    announce("committed");
     render();
   });
 

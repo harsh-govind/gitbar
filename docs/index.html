@@ -3,18 +3,27 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>GitBar: a git client in your Mac's menu bar</title>
-    <meta name="description" content="Review, commit, merge and push from the macOS menu bar. Native Swift, 8 MB, free and open source." />
+    <title>GitBar: a free Git client for the Mac menu bar</title>
+    <meta name="description" content="A free, open source Git client for Mac that lives in your menu bar. Commit, merge, fix conflicts and push with a native 8 MB alternative to GitHub Desktop." />
+    <meta name="author" content="Harsh Govind" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
     <link rel="canonical" href="https://gitbar.devs.dev/" />
-    <meta property="og:title" content="GitBar" />
-    <meta property="og:description" content="A git client that lives in your Mac's menu bar. Native, 8 MB, open source." />
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="GitBar" />
+    <meta property="og:locale" content="en_US" />
     <meta property="og:url" content="https://gitbar.devs.dev/" />
+    <meta property="og:title" content="GitBar: a free Git client for the Mac menu bar" />
+    <meta property="og:description" content="Commit, merge, fix conflicts and push without leaving your editor for long. Native, 8 MB, open source." />
     <meta property="og:image" content="https://gitbar.devs.dev/images/social.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="GitBar open from the Mac menu bar, showing changed files and a diff" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:creator" content="@harshgvnd" />
     <meta name="theme-color" content="#08090b" />
-    <link rel="icon" href="images/icon.png" />
-    <link rel="apple-touch-icon" href="images/icon.png" />
+    <link rel="icon" href="images/icon-192.png" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="images/icon-192.png" />
     <link rel="preload" href="fonts/geist.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="styles/tokens.css" />
     <link rel="stylesheet" href="styles/base.css" />
@@ -27,7 +36,137 @@
     <link rel="stylesheet" href="styles/reference.css" />
     <link rel="stylesheet" href="styles/install.css" />
     <link rel="stylesheet" href="styles/stars.css" />
+    <link rel="stylesheet" href="styles/faq.css" />
     <script type="module" src="scripts/main.js"></script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://gitbar.devs.dev/#website",
+            "url": "https://gitbar.devs.dev/",
+            "name": "GitBar",
+            "inLanguage": "en"
+          },
+          {
+            "@type": "Person",
+            "@id": "https://gitbar.devs.dev/#author",
+            "name": "Harsh Govind",
+            "url": "https://harshgovind.com",
+            "sameAs": [
+              "https://github.com/harsh-govind"
+            ]
+          },
+          {
+            "@type": "SoftwareApplication",
+            "@id": "https://gitbar.devs.dev/#app",
+            "name": "GitBar",
+            "description": "GitBar is a free, open source Git client for Mac that lives in your menu bar. Commit, merge, fix conflicts and push from a native 8 MB alternative to GitHub Desktop.",
+            "url": "https://gitbar.devs.dev/",
+            "image": "https://gitbar.devs.dev/images/social.png",
+            "screenshot": "https://gitbar.devs.dev/images/changes.png",
+            "applicationCategory": "DeveloperApplication",
+            "operatingSystem": "macOS 14 or later",
+            "downloadUrl": "https://github.com/harsh-govind/gitbar/releases/latest/download/GitBar.zip",
+            "releaseNotes": "https://github.com/harsh-govind/gitbar/blob/main/CHANGELOG.md",
+            "license": "https://opensource.org/license/mit",
+            "isAccessibleForFree": true,
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD"
+            },
+            "author": {
+              "@id": "https://gitbar.devs.dev/#author"
+            },
+            "sameAs": [
+              "https://github.com/harsh-govind/gitbar"
+            ],
+            "featureList": [
+              "Commit files, blocks or single lines",
+              "Resolve merge conflicts in the app",
+              "Branches, merge, squash and rebase",
+              "Stash, amend, cherry-pick and revert",
+              "Pull requests and their checks",
+              "Fetch and pull every repository at once"
+            ]
+          },
+          {
+            "@type": "SoftwareSourceCode",
+            "name": "GitBar",
+            "codeRepository": "https://github.com/harsh-govind/gitbar",
+            "programmingLanguage": "Swift",
+            "license": "https://opensource.org/license/mit",
+            "targetProduct": {
+              "@id": "https://gitbar.devs.dev/#app"
+            }
+          },
+          {
+            "@type": "FAQPage",
+            "@id": "https://gitbar.devs.dev/#faq",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Is GitBar a good alternative to GitHub Desktop?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes, for everyday work on a Mac. It covers changes, partial commits, branches, merging, conflicts, history, stashes, syncing and pull requests. It doesn't have its own GitHub sign-in or guided setup for forks and Git LFS."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Is it really free?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. GitBar is open source under the MIT license, with no paid version and no account."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Does it work with GitLab, Bitbucket or my own server?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. GitBar uses the git already on your Mac, so it works with any remote you can reach from Terminal. The pull request list and publishing need GitHub and its command line tool, gh."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Does my code leave my Mac?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Only when you push it. The app connects to your git remotes, and to GitHub to check for updates and pull requests. It has no analytics and no AI features."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Why does macOS warn me the first time?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "GitBar isn't notarized by Apple, which needs a paid developer account. Choose Open Anyway in System Settings, under Privacy & Security. You can also build it from source, which skips the warning."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How do updates work?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "GitBar checks once a day. Click Update and it installs the new version and reopens. Every update is signed, and one that doesn't match is refused."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Which Macs does it run on?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Any Mac with macOS 14 Sonoma or later, on Apple silicon or Intel. You also need git, which comes with Apple's Command Line Tools."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
@@ -39,6 +178,7 @@
           <a href="#work">Features</a>
           <a href="#shortcuts">Shortcuts</a>
           <a href="#install">Install</a>
+          <a href="#faq">FAQ</a>
         </nav>
         <div class="header-actions">
           <a class="button is-quiet" href="https://github.com/harsh-govind/gitbar"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m8 .8 2.2 4.6 5 .7-3.6 3.5.9 5L8 12.2l-4.5 2.4.9-5L.8 6.1l5-.7z" /></svg>Star<span class="star-count"></span></a>
@@ -91,7 +231,7 @@
       <section class="switch wrap" id="switch">
         <div class="heading">
           <h2>A lot less than GitHub Desktop</h2>
-          <p>The same everyday git, without a second browser running on your Mac.</p>
+          <p>GitBar is a small, native alternative to GitHub Desktop for Mac. The same everyday git, without a second browser running.</p>
         </div>
         <div class="switch-diff" role="table" aria-label="GitHub Desktop compared with GitBar">
           <div class="switch-head" role="row">
@@ -158,7 +298,7 @@
           <li><strong>Nothing vanishes</strong><span>Discarded files go to the Trash.</span></li>
           <li><strong>Failed commits are harmless</strong><span>Your staged changes stay as they were.</span></li>
           <li><strong>Force push has a brake</strong><span>It stops if the remote changed since you last fetched.</span></li>
-          <li><strong>Private by default</strong><span>There is no analytics and no account.</span></li>
+          <li><strong>Private by default</strong><span>The app has no analytics and no account.</span></li>
         </ul>
       </section>
 
@@ -239,6 +379,40 @@
         <p class="note">macOS will block GitBar the first time you open a downloaded copy, because it isn't notarized by Apple. Go to System Settings, then Privacy &amp; Security, and choose Open Anyway. Building it yourself skips this step. After that, updates are signed and take one click.</p>
       </section>
 
+      <section class="faq wrap" id="faq">
+        <h2>Questions, answered</h2>
+        <div class="faq-list">
+          <details>
+            <summary>Is GitBar a good alternative to GitHub Desktop?</summary>
+            <p>Yes, for everyday work on a Mac. It covers changes, partial commits, branches, merging, conflicts, history, stashes, syncing and pull requests. It doesn't have its own GitHub sign-in or guided setup for forks and Git LFS.</p>
+          </details>
+          <details>
+            <summary>Is it really free?</summary>
+            <p>Yes. GitBar is open source under the MIT license, with no paid version and no account.</p>
+          </details>
+          <details>
+            <summary>Does it work with GitLab, Bitbucket or my own server?</summary>
+            <p>Yes. GitBar uses the git already on your Mac, so it works with any remote you can reach from Terminal. The pull request list and publishing need GitHub and its command line tool, gh.</p>
+          </details>
+          <details>
+            <summary>Does my code leave my Mac?</summary>
+            <p>Only when you push it. The app connects to your git remotes, and to GitHub to check for updates and pull requests. It has no analytics and no AI features.</p>
+          </details>
+          <details>
+            <summary>Why does macOS warn me the first time?</summary>
+            <p>GitBar isn't notarized by Apple, which needs a paid developer account. Choose Open Anyway in System Settings, under Privacy &amp; Security. You can also build it from source, which skips the warning.</p>
+          </details>
+          <details>
+            <summary>How do updates work?</summary>
+            <p>GitBar checks once a day. Click Update and it installs the new version and reopens. Every update is signed, and one that doesn't match is refused.</p>
+          </details>
+          <details>
+            <summary>Which Macs does it run on?</summary>
+            <p>Any Mac with macOS 14 Sonoma or later, on Apple silicon or Intel. You also need git, which comes with Apple's Command Line Tools.</p>
+          </details>
+        </div>
+      </section>
+
       <section class="stars wrap" id="star">
         <div class="stars-copy">
           <h2>Help GitBar get a shorter name</h2>
@@ -254,7 +428,7 @@
     </main>
 
     <footer class="footer wrap">
-      <p>GitBar is open source under the MIT license. It isn't affiliated with GitHub.</p>
+      <p>GitBar is open source under the MIT license, and isn't affiliated with GitHub. This website counts visits with PostHog, without cookies.</p>
       <p>
         <a href="https://github.com/harsh-govind/gitbar">Source</a>
         <a href="https://github.com/harsh-govind/gitbar/blob/main/CHANGELOG.md">Changelog</a>

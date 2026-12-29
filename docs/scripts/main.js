@@ -15,3 +15,4 @@ startReposDemo();
 startTidyDemo();
 drawGraph();
 startStars();
+import("./analytics/start.js").catch(() => {});
