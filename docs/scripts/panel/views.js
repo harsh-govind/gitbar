@@ -84,6 +84,7 @@ function allClear(state) {
     : `<div class="all-clear">
         <strong>All done, and the dot is gone</strong>
         <span>The menu bar icon shows one again when work is waiting.</span>
+        <a href="https://github.com/harsh-govind/gitbar">Liked it? Star GitBar on GitHub</a>
         <button type="button" class="quiet" data-action="reset">Start over</button>
       </div>`;
 }

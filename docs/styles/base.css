@@ -85,6 +85,10 @@ button {
   margin-inline: auto;
 }
 
+.footer p {
+  flex-wrap: wrap;
+}
+
 .fine,
 .note {
   color: var(--muted);

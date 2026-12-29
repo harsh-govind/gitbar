@@ -4,6 +4,7 @@ import { startCopyButtons } from "./copy.js";
 import { drawGraph } from "./graph.js";
 import { startPanel } from "./panel/panel.js";
 import { startReposDemo } from "./repos-demo.js";
+import { startStars } from "./stars.js";
 import { startTidyDemo } from "./tidy-demo.js";
 
 startClock();
@@ -13,3 +14,4 @@ startConflictDemo();
 startReposDemo();
 startTidyDemo();
 drawGraph();
+startStars();

@@ -84,7 +84,7 @@
     padding-inline: 16px;
   }
 
-  .menubar a:not(.menubar-name, [href="#install"], [href^="https"]) {
+  .menubar a:not(.menubar-name, [href="#install"], .menubar-star) {
     display: none;
   }
 }

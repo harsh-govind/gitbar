@@ -26,6 +26,7 @@
     <link rel="stylesheet" href="styles/work.css" />
     <link rel="stylesheet" href="styles/reference.css" />
     <link rel="stylesheet" href="styles/install.css" />
+    <link rel="stylesheet" href="styles/stars.css" />
     <script type="module" src="scripts/main.js"></script>
   </head>
   <body>
@@ -37,7 +38,7 @@
         <a href="#work">Features</a>
         <a href="#shortcuts">Shortcuts</a>
         <a href="#install">Install</a>
-        <a href="https://github.com/harsh-govind/gitbar">GitHub</a>
+        <a class="menubar-star" href="https://github.com/harsh-govind/gitbar"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m8 .8 2.2 4.6 5 .7-3.6 3.5.9 5L8 12.2l-4.5 2.4.9-5L.8 6.1l5-.7z" /></svg>Star<span class="star-count"></span></a>
       </nav>
       <div class="menubar-status">
         <button class="status-icon" id="status-icon" type="button" aria-expanded="true" aria-controls="panel" title="Open or close GitBar">
@@ -64,8 +65,8 @@
               <button type="button">Copy</button>
             </div>
             <p class="hero-links">
+              <a class="star-button" href="https://github.com/harsh-govind/gitbar"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m8 .8 2.2 4.6 5 .7-3.6 3.5.9 5L8 12.2l-4.5 2.4.9-5L.8 6.1l5-.7z" /></svg>Star on GitHub<span class="star-count"></span></a>
               <a href="https://github.com/harsh-govind/gitbar/releases/latest/download/GitBar.zip">Download for Mac</a>
-              <a href="https://github.com/harsh-govind/gitbar">Read the source</a>
             </p>
             <p class="fine">Free and MIT licensed. macOS 14 or later, Apple silicon and Intel.</p>
           </div>
@@ -225,6 +226,19 @@
         </div>
         <p class="note">macOS will block GitBar the first time you open a downloaded copy, because it isn't notarized by Apple. Go to System Settings, then Privacy &amp; Security, and choose Open Anyway. Building it yourself skips this step. After that, updates are signed and take one click.</p>
       </section>
+
+      <section class="stars wrap" id="star">
+        <div class="stars-copy">
+          <h2>Help GitBar get a shorter name</h2>
+          <p>Homebrew asks for 225 stars before a developer can submit their own app to its official list. That's the first step towards a plain <code>brew install gitbar</code>.</p>
+          <p>If GitBar is useful to you, a star takes a second and helps other developers find it.</p>
+          <a class="star-button" href="https://github.com/harsh-govind/gitbar"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m8 .8 2.2 4.6 5 .7-3.6 3.5.9 5L8 12.2l-4.5 2.4.9-5L.8 6.1l5-.7z" /></svg>Star on GitHub<span class="star-count"></span></a>
+        </div>
+        <div class="star-goal">
+          <div class="star-grid" id="star-grid" aria-hidden="true"></div>
+          <p class="star-legend"><span id="star-progress"></span><b id="star-yours" hidden>The green one is yours</b></p>
+        </div>
+      </section>
     </main>
 
     <footer class="footer wrap">
@@ -233,6 +247,7 @@
         <a href="https://github.com/harsh-govind/gitbar">Source</a>
         <a href="https://github.com/harsh-govind/gitbar/blob/main/CHANGELOG.md">Changelog</a>
         <a href="https://github.com/harsh-govind/gitbar/issues">Report a problem</a>
+        <a href="https://github.com/harsh-govind/gitbar/blob/main/CONTRIBUTING.md">Contribute</a>
       </p>
     </footer>
   </body>

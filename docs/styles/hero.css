@@ -47,7 +47,8 @@ h1 {
 .hero-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 24px;
+  gap: 14px 24px;
+  align-items: center;
   font-weight: 500;
 }
 

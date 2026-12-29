@@ -4,6 +4,8 @@
 
 **[gitbar.devs.dev](https://gitbar.devs.dev)**
 
+If GitBar is useful to you, please star it. Homebrew asks for 225 stars before it can join the official list, the first step towards a plain `brew install gitbar`.
+
 A git client that lives in the macOS menu bar. Click the icon, review your changes, commit, push, and get back to work.
 
 It's a native Swift app with no Dock icon and no dependencies. It runs the `git` already on your Mac.
