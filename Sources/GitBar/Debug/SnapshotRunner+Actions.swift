@@ -13,6 +13,10 @@
             store.partial = [:]
             store.excluded = []
             store.summary = "Show a week of weather"
+            if let author = CoAuthor(name: "Ada Lovelace", email: "ada@example.com") {
+                store.addCoAuthor(author)
+            }
+            await capture("co-author")
             store.commitChanges()
             await capture("committed")
             store.tab = .history

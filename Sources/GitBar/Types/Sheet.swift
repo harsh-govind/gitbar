@@ -11,6 +11,7 @@ enum Sheet {
     case create(String)
     case publishRepo, repoSettings, appSettings
     case tag(Commit)
+    case coAuthor
     case tidy([Commit], squash: String?)
     case confirm(Confirm)
 

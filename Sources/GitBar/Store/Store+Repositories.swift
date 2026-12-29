@@ -13,10 +13,11 @@ extension Store {
         foldout = nil
         overview = false
         guard r != repo else { return }
-        if let repo { drafts[repo.path] = (summary, details) }
+        if let repo { drafts[repo.path] = message }
         repo = r
         Preferences.set(r.path, for: .selected)
-        (summary, details) = drafts[r.path] ?? ("", "")
+        message = drafts[r.path] ?? CommitMessage()
+        contributors = []
         status = Status()
         loaded = false
         loadError = nil

@@ -87,6 +87,8 @@ final class Store: ObservableObject {
     @Published var conflictChoices: [Int: ConflictChoice] = [:]
     @Published var summary = ""
     @Published var details = ""
+    @Published var coAuthors: [CoAuthor] = []
+    @Published var contributors: [CoAuthor] = []
     @Published var amending = false
 
     @Published var historyRef: String?
@@ -114,7 +116,7 @@ final class Store: ObservableObject {
     }
 
     var watcher: Watcher?
-    var drafts: [String: (String, String)] = [:]
+    var drafts: [String: CommitMessage] = [:]
     var historyKey = ""
     var refreshing = false
     var refreshAgain = false

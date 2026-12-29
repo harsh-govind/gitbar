@@ -29,6 +29,7 @@ GitBar needs macOS 14 or later, on Apple silicon or Intel. It also needs git, wh
 - **Repositories:** add one folder, or a parent folder to add every repository inside it. Clone, create, or publish to GitHub.
 - **All repositories:** see everything uncommitted, unpushed or out of date in one list, then fetch or pull it all at once.
 - **Changes:** commit whole files, blocks or single lines. Amend, undo, stash, ignore and discard. Discarded files go to the Trash.
+- **Co-authors:** pick people from the repository's history, or add someone new.
 - **Diffs:** coloured code, in one column or side by side, with or without whitespace changes, and as much of the surrounding file as you want.
 - **Branches:** search, switch, create, rename and delete. Switching with uncommitted work asks whether to stash it or bring it along.
 - **Merging:** merge, squash or rebase, and see conflicts before you start. Resolve each conflict in the app by keeping either side or both, or open your editor.
@@ -68,9 +69,9 @@ You can change ⌃⌥G in settings. Right-click the menu bar icon for Add Folder
 
 There is no analytics, account or server. GitBar connects to your git remotes, to GitHub through `gh` if you use it, and to GitHub once a day to look for a new version. You can turn that last one off in settings. While the window is open, it fetches the current repository about every 10 minutes.
 
-## Not there yet
+## Contributing
 
-Co-authors on commits. Contributions are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md).
+Bug reports, ideas and pull requests are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 

@@ -15,7 +15,7 @@ extension Store {
         guard canCommit else { return }
         let files = status.files.filter { !excluded.contains($0.path) }
         let picks = partial.mapValues { ($0.diff, $0.excluded) }
-        let message = details.isEmpty ? summary : summary + "\n\n" + details
+        let message = message.text
         let amend = amending
         let r = repo
         perform(amend ? "Amending" : "Committing") { g in
@@ -24,8 +24,7 @@ extension Store {
                 if let r { self.drafts[r.path] = nil }
                 return
             }
-            self.summary = ""
-            self.details = ""
+            self.message = CommitMessage()
             self.amending = false
             self.partial = [:]
         }
@@ -35,26 +34,19 @@ extension Store {
         Task {
             guard let c = try? await git.log(limit: 1).first else { return }
             amending = true
-            summary = c.subject
-            details = c.body
+            message = CommitMessage(summary: c.subject, body: c.body)
             tab = .changes
         }
     }
 
     func stopAmend() {
         amending = false
-        summary = ""
-        details = ""
+        message = CommitMessage()
     }
 
     func undoCommit() {
         perform("Undoing commit") { g in
-            let parts = try await g.undoCommit().split(separator: "\n", maxSplits: 1).map(
-                String.init
-            )
-            self.summary = parts.first ?? ""
-            self.details =
-                parts.count > 1 ? parts[1].trimmingCharacters(in: .whitespacesAndNewlines) : ""
+            self.message = CommitMessage(parsing: try await g.undoCommit())
             self.tab = .changes
         }
     }

@@ -27,10 +27,12 @@ struct TidyItem: Identifiable, Equatable {
         guard items.count > 1 || first.trimmed != first.commit.subject else {
             return RewriteGroup(commits: [first.id])
         }
-        let squashed = items.dropFirst().flatMap { [$0.commit.subject, $0.commit.body] }
-        let message = ([first.trimmed, first.commit.body] + squashed)
-            .filter { !$0.isEmpty }
-            .joined(separator: "\n\n")
+        let squashed = items.dropFirst().map {
+            CommitMessage(summary: $0.commit.subject, body: $0.commit.body)
+        }
+        let message = CommitMessage(summary: first.trimmed, body: first.commit.body)
+            .absorbing(squashed)
+            .text
         return RewriteGroup(commits: items.map(\.id), message: message)
     }
 }

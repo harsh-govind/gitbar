@@ -8,6 +8,7 @@ do {
     try await testPartialCommits(report, fixture)
     try await testFailedCommits(report, fixture)
     try await testNewFileCommits(report, fixture)
+    try await testCommitMessages(report)
     try await testUndoAndDiscard(report, fixture)
     try await testMerges(report, fixture)
     try await testConflictBlocks(report)

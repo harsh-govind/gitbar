@@ -8,6 +8,7 @@ struct CommitBox: View {
             if store.amending { AmendBar() }
             SummaryField()
             DescriptionField()
+            CoAuthorBar()
             Button {
                 store.commitChanges()
             } label: {

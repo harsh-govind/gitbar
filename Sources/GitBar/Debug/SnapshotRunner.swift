@@ -35,7 +35,9 @@
         }
 
         func capture(_ name: String) async {
-            await pause(1300)
+            await pause(300)
+            while store.busy != nil { await pause(100) }
+            await pause(1000)
             guard let view = delegate.panel.contentView,
                 let image = view.bitmapImageRepForCachingDisplay(in: view.bounds)
             else { return }
