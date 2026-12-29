@@ -28,6 +28,12 @@ final class Store: ObservableObject {
     @Published var sideBySide: Bool = Preferences.value(.sideBySide) ?? false {
         didSet { Preferences.set(sideBySide, for: .sideBySide) }
     }
+    @Published var hidesWhitespace: Bool = Preferences.value(.hidesWhitespace) ?? false {
+        didSet {
+            Preferences.set(hidesWhitespace, for: .hidesWhitespace)
+            loadDiff()
+        }
+    }
     @Published var shortcut = Shortcut.saved
     @Published var opensAtLogin = SMAppService.mainApp.status == .enabled
 

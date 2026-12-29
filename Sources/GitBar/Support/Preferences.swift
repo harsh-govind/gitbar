@@ -2,7 +2,7 @@ import Foundation
 
 enum PreferenceKey: String {
     case repos, selected, pinned, editor, terminal, menuBarStatus, checksUpdates, notifiesChecks
-    case sideBySide, shortcut, lastUpdateCheck, cloneFolder, width, height
+    case sideBySide, hidesWhitespace, shortcut, lastUpdateCheck, cloneFolder, width, height
 }
 
 enum Preferences {

@@ -32,7 +32,10 @@ struct DiffBody: View {
     }
 
     private var emptyReason: String {
-        file.kind == .renamed
+        if diff.options.ignoresWhitespace, file.kind == .modified {
+            return "Only whitespace changed, and whitespace changes are hidden."
+        }
+        return file.kind == .renamed
             ? "The file was renamed." : "The file is empty, or only its permissions changed."
     }
 

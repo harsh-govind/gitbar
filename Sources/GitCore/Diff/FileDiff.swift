@@ -3,13 +3,15 @@ import Foundation
 public struct FileDiff: Equatable, Sendable {
     public var header: [Data] = []
     public var lines: [DiffLine] = []
+    public var options = DiffOptions()
     public var isBinary = false
     public var canSelectLines = true
     public var added: Int { lines.lazy.filter { $0.kind == .add }.count }
     public var removed: Int { lines.lazy.filter { $0.kind == .del }.count }
     public init() {}
 
-    public init(parsing data: Data) {
+    public init(parsing data: Data, options: DiffOptions = DiffOptions()) {
+        self.options = options
         var rows = data.split(separator: 10, omittingEmptySubsequences: false).map { Data($0) }
         if rows.last?.isEmpty == true { rows.removeLast() }
         var inHunk = false

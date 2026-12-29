@@ -1,6 +1,8 @@
 import GitCore
 
 extension Store {
+    var diffOptions: DiffOptions { DiffOptions(ignoresWhitespace: hidesWhitespace) }
+
     func loadDiff() {
         diffTask?.cancel()
         let g = git
@@ -19,11 +21,17 @@ extension Store {
             diffFile = nil
             return
         }
+        let options = diffOptions
         diffTask = Task {
             do {
-                let d = if let c { try await g.diff(file, in: c) } else { try await g.diff(file) }
+                let d =
+                    if let c {
+                        try await g.diff(file, in: c, options: options)
+                    } else {
+                        try await g.diff(file, options: options)
+                    }
                 guard !Task.isCancelled else { return }
-                if c == nil { carryPartial(file.path, to: d) }
+                if c == nil, !options.ignoresWhitespace { carryPartial(file.path, to: d) }
                 guard diff != d || diffFile != file else { return }
                 let (colors, rows) = await Task.detached {
                     (d.highlighted(path: file.path), d.sideBySide)

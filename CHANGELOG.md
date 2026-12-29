@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Resolve conflicts one by one in the app, keeping either side or both.
+- Hide whitespace changes in diffs.
 - Open GitBar from any app with ⌃⌥G, or a shortcut you choose.
 - An all-repositories view, with fetch all and pull all.
 - The menu bar icon shows when repositories have uncommitted or unpushed work.

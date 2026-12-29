@@ -19,7 +19,7 @@ extension Git {
             var whole: [String] = []
             for f in files {
                 if let (shown, excluded) = partial[f.path], !excluded.isEmpty {
-                    guard try await diff(f) == shown else {
+                    guard try await diff(f, options: shown.options) == shown else {
                         throw GitError(
                             "\(f.path) changed after you picked lines in it. Check the selection and commit again."
                         )

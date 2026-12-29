@@ -16,6 +16,7 @@ do {
     try await testSync(report, fixture)
     try await testRemoteBranches(report, fixture)
     try await testChecks(report, fixture)
+    try await testDiffOptions(report)
     try await testHighlighting(report, fixture)
     try await testSideBySide(report, fixture)
     try await testUpdates(report, fixture)

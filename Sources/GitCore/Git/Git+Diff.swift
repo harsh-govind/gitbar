@@ -15,21 +15,24 @@ extension Git {
         return await emptyTree()
     }
 
-    public func diff(_ f: FileChange) async throws -> FileDiff {
+    public func diff(_ f: FileChange, options: DiffOptions = DiffOptions()) async throws -> FileDiff
+    {
         let r: ProcessResult
         if f.untracked {
             guard !f.path.hasSuffix("/") else { return FileDiff() }
             r = try await run(
-                Self.literal + Self.diffFlags + ["--no-index", "--", "/dev/null", f.path],
+                Self.literal + Self.diffFlags + options.flags + [
+                    "--no-index", "--", "/dev/null", f.path,
+                ],
                 ok: [0, 1]
             )
         } else {
             r = try await run(
-                Self.literal + Self.diffFlags + [await headOrEmpty(), "--"]
+                Self.literal + Self.diffFlags + options.flags + [await headOrEmpty(), "--"]
                     + [f.oldPath, f.path].compactMap { $0 }
             )
         }
-        return FileDiff(parsing: r.out)
+        return FileDiff(parsing: r.out, options: options)
     }
 
     func base(of c: Commit) async -> String {
@@ -55,12 +58,16 @@ extension Git {
         return files
     }
 
-    public func diff(_ f: FileChange, in c: Commit) async throws -> FileDiff {
+    public func diff(
+        _ f: FileChange,
+        in c: Commit,
+        options: DiffOptions = DiffOptions()
+    ) async throws -> FileDiff {
         let r = try await run(
-            Self.literal + Self.diffFlags + [await base(of: c), c.sha, "--"]
+            Self.literal + Self.diffFlags + options.flags + [await base(of: c), c.sha, "--"]
                 + [f.oldPath, f.path].compactMap { $0 }
         )
-        return FileDiff(parsing: r.out)
+        return FileDiff(parsing: r.out, options: options)
     }
 
     public func blob(_ path: String, at rev: String) async -> Data? {

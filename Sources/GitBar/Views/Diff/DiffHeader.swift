@@ -21,15 +21,8 @@ struct DiffHeader: View {
             if !diff.lines.isEmpty {
                 Text("+\(diff.added)").foregroundStyle(.green)
                 Text("−\(diff.removed)").foregroundStyle(.red)
-                Button {
-                    store.sideBySide.toggle()
-                } label: {
-                    Image(systemName: store.sideBySide ? "rectangle" : "rectangle.split.2x1")
-                }
-                .buttonStyle(IconButton())
-                .help(store.sideBySide ? "Show in one column" : "Show side by side")
-                .accessibilityLabel(store.sideBySide ? "Show in one column" : "Show side by side")
             }
+            if file.kind != .conflicted || store.conflictFile == nil { DiffTools() }
         }
         .font(.callout.monospacedDigit())
         .padding(.horizontal, 14)

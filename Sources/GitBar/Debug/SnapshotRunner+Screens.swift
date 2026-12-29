@@ -52,6 +52,9 @@
             store.sideBySide = true
             await capture("side-by-side")
             store.sideBySide = false
+            store.hidesWhitespace = true
+            await capture("whitespace-hidden")
+            store.hidesWhitespace = false
         }
 
         private func captureFoldoutsAndSheets() async {

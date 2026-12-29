@@ -29,7 +29,7 @@ GitBar needs macOS 14 or later, on Apple silicon or Intel. It also needs git, wh
 - **Repositories:** add one folder, or a parent folder to add every repository inside it. Clone, create, or publish to GitHub.
 - **All repositories:** see everything uncommitted, unpushed or out of date in one list, then fetch or pull it all at once.
 - **Changes:** commit whole files, blocks or single lines. Amend, undo, stash, ignore and discard. Discarded files go to the Trash.
-- **Diffs:** coloured code, in one column or side by side.
+- **Diffs:** coloured code, in one column or side by side, with or without whitespace changes.
 - **Branches:** search, switch, create, rename and delete. Switching with uncommitted work asks whether to stash it or bring it along.
 - **Merging:** merge, squash or rebase, and see conflicts before you start. Resolve each conflict in the app by keeping either side or both, or open your editor.
 - **History:** browse any branch. Reorder, squash and reword commits before you push them. Revert, cherry-pick, reset, tag, or branch from a commit.

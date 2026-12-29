@@ -29,7 +29,8 @@ extension Store {
         guard tab == .changes, operation == nil, let d = diff, let f = diffFile else {
             return false
         }
-        return d.canSelectLines && !d.isBinary && (f.kind == .modified || f.kind == .added)
+        return d.canSelectLines && !d.options.ignoresWhitespace && !d.isBinary
+            && (f.kind == .modified || f.kind == .added)
             && !f.submodule
     }
 
