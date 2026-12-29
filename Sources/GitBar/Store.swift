@@ -66,6 +66,12 @@ final class Store: ObservableObject {
     @Published var menuBarStatus = MenuBarStatus(rawValue: UserDefaults.standard.string(forKey: "menuBarStatus") ?? "") ?? .dot {
         didSet { UserDefaults.standard.set(menuBarStatus.rawValue, forKey: "menuBarStatus") }
     }
+    @Published var checksUpdates = UserDefaults.standard.object(forKey: "checksUpdates") as? Bool ?? true {
+        didSet { UserDefaults.standard.set(checksUpdates, forKey: "checksUpdates") }
+    }
+    /// A release newer than this app.
+    @Published var update: String?
+    @Published var updateNote: String?
     @Published private(set) var shortcut = Shortcut.saved
     @Published var opensAtLogin = SMAppService.mainApp.status == .enabled
     @Published var tab = Tab.changes { didSet { if tab != oldValue { tabChanged() } } }
@@ -145,9 +151,13 @@ final class Store: ObservableObject {
         let last = UserDefaults.standard.string(forKey: "selected")
         if let r = repos.first(where: { $0.path == last }) ?? repos.first { select(r) }
         loadBadges()
+        checkForUpdate()
         // Keeps the menu bar icon current while the window is closed.
         let t = Timer(timeInterval: 120, repeats: true) { [weak self] _ in
-            MainActor.assumeIsolated { if self?.menuBarStatus != .off { self?.loadBadges() } }
+            MainActor.assumeIsolated {
+                if self?.menuBarStatus != .off { self?.loadBadges() }
+                self?.checkForUpdate()
+            }
         }
         t.tolerance = 30
         RunLoop.main.add(t, forMode: .common)
@@ -663,6 +673,22 @@ final class Store: ObservableObject {
         NSPasteboard.general.clearContents(); NSPasteboard.general.setString(s, forType: .string)
         say("Copied")
     }
+    /// Once a day on its own, or right away when asked.
+    func checkForUpdate(now: Bool = false) {
+        guard let version else { if now { updateNote = "Development builds don't check" }; return }
+        let last = UserDefaults.standard.object(forKey: "lastUpdateCheck") as? Date ?? .distantPast
+        guard now || (checksUpdates && Date().timeIntervalSince(last) > 86_400) else { return }
+        UserDefaults.standard.set(Date(), forKey: "lastUpdateCheck")
+        if now { updateNote = "Checking…" }
+        Task {
+            do {
+                let new = try await Updates.latest()
+                update = Updates.isNewer(new, than: version) ? new : nil
+                updateNote = update == nil ? "You have the latest version" : nil
+            } catch { if now { updateNote = "Couldn't check: \(error.localizedDescription)" } }
+        }
+    }
+
     func setShortcut(_ s: Shortcut?) {
         guard HotKey.shared.register(s) else {
             HotKey.shared.register(shortcut)

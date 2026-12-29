@@ -62,7 +62,7 @@ You can change ⌃⌥G in settings. Right-click the menu bar icon for Add Folder
 
 ## Privacy
 
-There is no analytics, account or server. GitBar connects only to your git remotes, and to GitHub through `gh` if you use it. While the window is open, it fetches the current repository about every 10 minutes.
+There is no analytics, account or server. GitBar connects to your git remotes, to GitHub through `gh` if you use it, and to GitHub once a day to look for a new version. You can turn that last one off in settings. While the window is open, it fetches the current repository about every 10 minutes.
 
 ## Not there yet
 

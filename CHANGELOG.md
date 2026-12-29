@@ -5,6 +5,7 @@
 - Open GitBar from any app with ⌃⌥G, or a shortcut you choose.
 - An all-repositories view, with fetch all and pull all.
 - The menu bar icon shows when repositories have uncommitted or unpushed work.
+- GitBar tells you when a new version is out.
 - A settings screen for the shortcut, editor, terminal and login.
 - Closing the window returns you to the app you came from.
 

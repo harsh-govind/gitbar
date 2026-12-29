@@ -31,7 +31,9 @@ extension AppDelegate {
                     try? rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: "\(dir)/icon-\(m.rawValue).png"))
                 }
             }
-            s.sheet = .appSettings; await shot("0-settings"); s.sheet = nil
+            print("latest release:", (try? await Updates.latest()) ?? "failed")
+            s.update = "9.9.9"
+            s.sheet = .appSettings; await shot("0-settings"); s.update = nil; s.sheet = nil
             s.openOverview(); s.fetchAll(); await shot("11-overview")
             s.pullAll(); await shot("12-overview-pulled"); s.overview = false
             s.selection = ["src/forecast.js"]

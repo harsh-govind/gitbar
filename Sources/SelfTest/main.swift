@@ -159,6 +159,8 @@ do {
     check(try await g.status().upstream == "origin/remote-only", "check out a remote branch")
     check(await g.recentBranches().first == "remote-only", "recent branches")
 
+    check(Updates.isNewer("1.10.0", than: "1.9.2") && Updates.isNewer("2", than: "1.9"), "newer versions")
+    check(!Updates.isNewer("1.0", than: "1.0.0") && !Updates.isNewer("1.0.0", than: "1.1"), "same and older versions")
     check(Git.webURL("git@github.com:o/r.git")?.absoluteString == "https://github.com/o/r", "scp URL")
     check(Git.webURL("https://user@github.com/o/r.git")?.absoluteString == "https://github.com/o/r", "https URL")
     check(Git.webURL("ssh://git@github.com:22/o/r")?.absoluteString == "https://github.com/o/r", "ssh URL")

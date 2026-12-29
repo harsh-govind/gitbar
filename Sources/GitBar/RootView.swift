@@ -96,6 +96,9 @@ struct Toolbar: View {
             }
             Spacer(minLength: 0)
             HStack(spacing: 4) {
+                if let v = store.update {
+                    Button("Update") { store.open(Updates.page) }.buttonStyle(.bordered).controlSize(.small).help("GitBar \(v) is available")
+                }
                 Button { store.pinned.toggle() } label: { Image(systemName: store.pinned ? "pin.fill" : "pin") }
                     .help(store.pinned ? "Close when you click elsewhere" : "Keep open when you click elsewhere")
                     .accessibilityLabel(store.pinned ? "Unpin window" : "Pin window")
