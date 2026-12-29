@@ -27,6 +27,7 @@ GitBar needs macOS 14 or later, on Apple silicon or Intel. It also needs git, wh
 ## What it does
 
 - **Repositories:** add one folder, or a parent folder to add every repository inside it. Clone, create, or publish to GitHub.
+- **All repositories:** see everything uncommitted, unpushed or out of date in one list, then fetch or pull it all at once.
 - **Changes:** commit whole files, blocks or single lines. Amend, undo, stash, ignore and discard. Discarded files go to the Trash.
 - **Branches:** search, switch, create, rename and delete. Switching with uncommitted work asks whether to stash it or bring it along.
 - **Merging:** merge, squash or rebase, and see conflicts before you start. Then pick a side or edit, and continue or abort.
@@ -46,6 +47,7 @@ GitBar has no login of its own. It uses the credentials git already has (keychai
 |---|---|
 | ⌃⌥G | Open or close GitBar from any app |
 | ⌘1 / ⌘2 | Changes / History |
+| ⌘0 | All repositories |
 | ⌘T / ⌘B | Repositories / Branches |
 | ⌘O | Add folder |
 | ⇧⌘N | New branch |

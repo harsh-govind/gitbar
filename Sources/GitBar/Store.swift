@@ -12,9 +12,15 @@ struct Repo: Identifiable, Hashable {
 }
 
 struct RepoBadge: Equatable {
-    var changes = 0, ahead = 0, behind = 0
+    var changes = 0, ahead = 0, behind = 0, conflicts = 0
+    var branch: String?
     /// Work that exists only on this Mac.
     var isWaiting: Bool { changes > 0 || ahead > 0 }
+    init() {}
+    init(_ s: Status) {
+        changes = s.files.count; ahead = s.ahead; behind = s.behind; branch = s.branch
+        conflicts = s.files.filter { $0.kind == .conflicted }.count
+    }
 }
 struct PartialPick { var diff: FileDiff; var excluded: Set<Int> }
 
@@ -64,6 +70,9 @@ final class Store: ObservableObject {
     @Published var opensAtLogin = SMAppService.mainApp.status == .enabled
     @Published var tab = Tab.changes { didSet { if tab != oldValue { tabChanged() } } }
     @Published var foldout: Foldout?
+    @Published var overview = false
+    @Published var repoActivity: [String: String] = [:]
+    @Published var repoErrors: [String: String] = [:]
     @Published var sheet: Sheet?
     @Published var error: String?
     @Published var notice: String?
@@ -147,7 +156,7 @@ final class Store: ObservableObject {
     // MARK: Repositories
 
     func select(_ r: Repo) {
-        foldout = nil
+        foldout = nil; overview = false
         guard r != repo else { return }
         if let repo { drafts[repo.path] = (summary, details) }
         repo = r
@@ -216,7 +225,8 @@ final class Store: ObservableObject {
         saveRepos()
         if repo == r {
             repo = nil; watcher = nil
-            if let n = repos.first { select(n) } else { status = Status(); branches = []; loaded = false; foldout = nil }
+            let wasOverview = overview
+            if let n = repos.first { select(n); overview = wasOverview } else { status = Status(); branches = []; loaded = false; foldout = nil; overview = false }
         }
     }
 
@@ -233,7 +243,7 @@ final class Store: ObservableObject {
                     guard let p = it.next() else { return }
                     group.addTask {
                         guard let s = try? await Git(p).status() else { return (p, nil) }
-                        return (p, RepoBadge(changes: s.files.count, ahead: s.ahead, behind: s.behind))
+                        return (p, RepoBadge(s))
                     }
                 }
                 for _ in 0..<5 { next() }
@@ -282,7 +292,7 @@ final class Store: ObservableObject {
             self.stashes = stashes; operation = op_?.0; operationBranch = op_?.1
             self.recent = recent; defaultBranch = def; remote = name; webURL = url.flatMap(Git.webURL)
             self.unpushed = unpushed; lastFetch = fetched
-            badges[r.path] = RepoBadge(changes: status.files.count, ahead: status.ahead, behind: status.behind)
+            badges[r.path] = RepoBadge(status)
             loadError = nil; loaded = true
 
             let paths = Set(status.files.map(\.path))
@@ -436,6 +446,7 @@ final class Store: ObservableObject {
 
     /// Runs one repository action at a time, with its label shown in the toolbar and failures in a banner.
     func perform(_ label: String, _ work: @escaping @MainActor (Git) async throws -> Void) {
+        guard !overviewBusy else { say("Wait for the other repositories to finish"); return }
         guard busy == nil else { say("Wait for “\(busy!)” to finish"); return }
         busy = label; progress = ""; error = nil; sheet = nil; foldout = nil
         let g = git
@@ -458,7 +469,7 @@ final class Store: ObservableObject {
 
     /// The top layer closes first; false when there was nothing to close.
     func dismissTop() -> Bool {
-        if sheet != nil { sheet = nil } else if foldout != nil { foldout = nil } else if error != nil { error = nil } else { return false }
+        if sheet != nil { sheet = nil } else if foldout != nil { foldout = nil } else if overview, repo != nil { overview = false } else if error != nil { error = nil } else { return false }
         return true
     }
 

@@ -142,7 +142,13 @@ do {
     try await c.push("main", upstream: ("origin", "refs/heads/main"), remote: "origin")
     try await g.fetch()
     check(try await g.status().behind == 1, "behind count")
-    check(try await g.pull() == .done && read("c.txt") == "c", "pull")
+    write("c.txt", "mine")
+    do { try await g.pullFastForward(); check(false, "fast-forward pull never overwrites local files") }
+    catch { check(read("c.txt") == "mine", "fast-forward pull never overwrites local files") }
+    try fm.removeItem(atPath: root + "/c.txt")
+    try await g.pullFastForward()
+    check(read("c.txt") == "c", "pull")
+    check(try await g.pull() == .nothing || read("c.txt") == "c", "pull when up to date")
     try await g.tag("v1", at: "HEAD")
     check(try await g.log()[0].tags == ["v1"], "tag")
     try await g.push("topic", upstream: nil, remote: "origin")

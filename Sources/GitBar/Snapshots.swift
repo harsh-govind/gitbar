@@ -32,6 +32,8 @@ extension AppDelegate {
                 }
             }
             s.sheet = .appSettings; await shot("0-settings"); s.sheet = nil
+            s.openOverview(); s.fetchAll(); await shot("11-overview")
+            s.pullAll(); await shot("12-overview-pulled"); s.overview = false
             s.selection = ["src/forecast.js"]
             await shot("1-changes")
             if let d = s.diff, let l = d.lines.first(where: { $0.kind == .add }) { s.toggle(lines: [l.id]) }

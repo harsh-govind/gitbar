@@ -21,6 +21,7 @@ struct RootView: View {
 
     @ViewBuilder private var content: some View {
         if store.repo == nil { Welcome() }
+        else if store.overview { OverviewView() }
         else if let e = store.loadError { missing(e) }
         else if store.loaded {
             HStack(spacing: 0) {
@@ -81,11 +82,11 @@ struct Toolbar: View {
 
     var body: some View {
         HStack(spacing: 0) {
-            Segment(icon: "folder", caption: "Current repository", title: store.repo?.name ?? "None", open: store.foldout == .repos) {
+            Segment(icon: store.overview ? "square.stack" : "folder", caption: store.overview ? "Showing" : "Current repository", title: store.overview ? "All repositories" : store.repo?.name ?? "None", open: store.foldout == .repos) {
                 store.foldout = store.foldout == .repos ? nil : .repos
             }.frame(width: Self.repoWidth)
             Divider()
-            if store.repo != nil, store.loadError == nil {
+            if store.repo != nil, store.loadError == nil, !store.overview {
                 Segment(icon: "arrow.triangle.branch", caption: store.operation == .rebase ? "Rebasing" : "Current branch", title: store.branchLabel, open: store.foldout == .branches) {
                     store.foldout = store.foldout == .branches ? nil : .branches
                 }.frame(minWidth: 140, maxWidth: 240)
@@ -203,7 +204,7 @@ struct MoreMenu: View {
     @EnvironmentObject var store: Store
     var body: some View {
         Menu {
-            if store.repo != nil {
+            if store.repo != nil, !store.overview {
                 if let e = store.editor { Button("Open in \(e.name)") { store.openInEditor() } }
                 Button("Open in Terminal") { store.openTerminal() }
                 Button("Show in Finder") { store.reveal() }
@@ -258,17 +259,21 @@ struct Shortcuts: View {
     @EnvironmentObject var store: Store
     var body: some View {
         ZStack {
-            Button("") { store.tab = .changes }.keyboardShortcut("1")
-            Button("") { store.tab = .history }.keyboardShortcut("2")
             Button("") { store.foldout = .repos }.keyboardShortcut("t")
-            Button("") { store.foldout = .branches }.keyboardShortcut("b")
-            Button("") { store.sheet = .newBranch(from: nil, label: store.branchLabel) }.keyboardShortcut("n", modifiers: [.command, .shift])
+            Button("") { store.openOverview() }.keyboardShortcut("0").disabled(store.repo == nil)
             Button("") { store.chooseFolder() }.keyboardShortcut("o")
-            Button("") { store.refresh() }.keyboardShortcut("r")
-            Button("") { store.push() }.keyboardShortcut("p")
-            Button("") { store.pull() }.keyboardShortcut("p", modifiers: [.command, .shift])
-            Button("") { store.openInEditor() }.keyboardShortcut("e")
+            Button("") { store.refresh(); store.loadBadges() }.keyboardShortcut("r")
             Button("") { store.sheet = .appSettings }.keyboardShortcut(",")
+            // These act on the current repository, so not while it's out of sight.
+            if store.repo != nil, !store.overview {
+                Button("") { store.tab = .changes }.keyboardShortcut("1")
+                Button("") { store.tab = .history }.keyboardShortcut("2")
+                Button("") { store.foldout = .branches }.keyboardShortcut("b")
+                Button("") { store.sheet = .newBranch(from: nil, label: store.branchLabel) }.keyboardShortcut("n", modifiers: [.command, .shift])
+                Button("") { store.push() }.keyboardShortcut("p")
+                Button("") { store.pull() }.keyboardShortcut("p", modifiers: [.command, .shift])
+                Button("") { store.openInEditor() }.keyboardShortcut("e")
+            }
         }
         .opacity(0).accessibilityHidden(true).allowsHitTesting(false).disabled(store.sheet != nil)
     }
@@ -389,7 +394,14 @@ struct RepoFoldout: View {
             Divider()
             if shown.isEmpty { Empty(icon: "folder", title: query.isEmpty ? "No repositories yet" : "No matches", text: "") }
             ScrollView {
-                LazyVStack(spacing: 1) { ForEach(shown) { row($0) } }.padding(8)
+                LazyVStack(spacing: 1) {
+                    if query.isEmpty, store.repos.count > 1 {
+                        Row(selected: store.overview, action: { store.openOverview() }) {
+                            HStack { Label("All repositories", systemImage: "square.stack"); Spacer(); if !store.waiting.isEmpty { Text("\(store.waiting.count) waiting").font(.caption).foregroundStyle(.secondary) } }
+                        }.padding(.bottom, 4)
+                    }
+                    ForEach(shown) { row($0) }
+                }.padding(8)
             }
         }
         .onAppear { store.loadBadges() }
@@ -397,7 +409,7 @@ struct RepoFoldout: View {
 
     private func row(_ r: Repo) -> some View {
         let b = store.badges[r.path] ?? RepoBadge()
-        return Row(selected: r == store.repo, action: { store.select(r) }) {
+        return Row(selected: r == store.repo && !store.overview, action: { store.select(r) }) {
             HStack(spacing: 8) {
                 VStack(alignment: .leading, spacing: 1) {
                     Text(r.name).lineLimit(1)

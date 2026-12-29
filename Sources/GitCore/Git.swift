@@ -496,6 +496,9 @@ public struct Git: Sendable {
         throw Self.failure(r)
     }
 
+    /// Pulls only when no merge is needed; git refuses otherwise and leaves everything as it was.
+    public func pullFastForward() async throws { try await run(Self.authArgs() + ["pull", "--ff-only", "--no-rebase"]) }
+
     /// Pushes to the branch's upstream, or publishes it to `remote` when there is none.
     public func push(_ branch: String, upstream: (remote: String, ref: String)?, remote: String, force: Bool = false, _ p: Progress? = nil) async throws {
         var a = Self.authArgs() + ["push", "--progress", "--follow-tags"]
