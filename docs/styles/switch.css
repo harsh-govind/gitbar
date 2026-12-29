@@ -1,48 +1,54 @@
 .switch {
   display: grid;
-  gap: 40px;
-  padding-block: clamp(72px, 10vw, 128px);
+  gap: 48px;
+  padding-block: clamp(96px, 13vw, 176px) clamp(80px, 10vw, 140px);
 }
 
-.switch-diff {
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--surface);
-  font: 400 clamp(0.8rem, 0.7rem + 0.45vw, 1.02rem) / 1.5 var(--mono);
-}
-
-.switch-head {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 24px;
-  padding: 12px 20px;
-  color: var(--muted);
-}
-
+.switch-head,
 .switch-pair {
   display: grid;
   grid-template-columns: 1fr 1fr;
+  border-top: 1px solid var(--line);
+}
+
+.switch-diff {
+  border-bottom: 1px solid var(--line);
+}
+
+.switch-head {
+  border-top: 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.switch-head > *,
+.switch-pair > * {
+  padding-block: 18px;
+}
+
+.switch-head > * {
+  padding-block: 0 14px;
 }
 
 .switch-pair > * {
   display: grid;
-  grid-template-columns: 1.6em minmax(0, 1fr);
-  padding: 13px 20px;
-  border-top: 1px solid var(--surface);
+  grid-template-columns: 1.7em minmax(0, 1fr);
+  font-size: clamp(1rem, 0.9rem + 0.4vw, 1.1875rem);
+  letter-spacing: -0.012em;
+}
+
+.switch-pair > *::before {
+  font-family: var(--mono);
+  font-weight: 500;
 }
 
 .switch-old {
-  background: var(--del-bg);
+  color: var(--muted);
 }
 
 .switch-old::before {
   content: "−";
   color: var(--del);
-}
-
-.switch-new {
-  background: var(--add-bg);
 }
 
 .switch-new::before {
@@ -64,9 +70,9 @@
 
 .scale-row i {
   width: var(--size);
-  height: 22px;
-  border-radius: 3px;
-  background: var(--graph);
+  height: 10px;
+  border-radius: 5px;
+  background: #2b313b;
 }
 
 .scale-row b {
@@ -76,7 +82,6 @@
 }
 
 .is-gitbar i {
-  border-radius: 1px;
   background: var(--accent);
 }
 
@@ -86,12 +91,17 @@ figcaption {
 }
 
 @media (max-width: 720px) {
-  .switch-pair {
-    grid-template-columns: minmax(0, 1fr);
+  .switch-head {
+    display: none;
   }
 
-  .switch-new {
-    border-top: 0;
+  .switch-pair {
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: 14px;
+  }
+
+  .switch-pair > * {
+    padding-block: 3px;
   }
 
   .scale-row {

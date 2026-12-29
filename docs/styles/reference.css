@@ -7,7 +7,8 @@
 }
 
 .keys {
-  margin-top: 28px;
+  margin-top: 32px;
+  font-size: 0.9375rem;
 }
 
 .keys > div {
@@ -27,19 +28,20 @@
 kbd {
   display: grid;
   place-items: center;
-  min-width: 30px;
-  height: 30px;
-  padding-inline: 8px;
-  border: 1px solid var(--line);
-  border-bottom-width: 3px;
-  border-radius: 7px;
-  background: var(--surface);
-  font: 500 13px/1 var(--system);
+  min-width: 26px;
+  height: 26px;
+  padding-inline: 7px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: var(--raised);
+  color: var(--soft);
+  font: 500 12.5px/1 var(--font);
 }
 
 .toolbox {
   display: grid;
-  margin-top: 28px;
+  margin-top: 32px;
+  font-size: 0.9375rem;
 }
 
 .toolbox li {
@@ -58,4 +60,12 @@ kbd {
   .reference {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+.reference h2 {
+  font-size: clamp(1.5rem, 1.3rem + 0.8vw, 1.9rem);
+}
+
+.toolbox strong {
+  font-weight: 550;
 }

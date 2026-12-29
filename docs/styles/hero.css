@@ -1,94 +1,35 @@
 .hero {
-  position: relative;
-  overflow: clip;
-  border-bottom: 1px solid var(--line);
-}
-
-.hero-graph {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  mask-image: linear-gradient(90deg, transparent 30%, #000 46%);
-}
-
-.hero-inner {
-  position: relative;
   display: grid;
-  grid-template-columns: minmax(300px, 400px) minmax(0, 800px);
-  gap: 48px;
-  align-items: start;
-  justify-content: space-between;
-  max-width: 1440px;
-  margin-inline: auto;
-  padding: 8px 20px 72px max(20px, 4vw);
-}
-
-.hero-text {
-  display: grid;
-  gap: 24px;
-  min-width: 0;
-  padding-top: clamp(40px, 9vh, 104px);
+  gap: 32px;
+  padding-block: clamp(72px, 11vh, 132px) 56px;
 }
 
 h1 {
-  font-size: clamp(2.6rem, 1.7rem + 2.7vw, 4.1rem);
-  font-weight: 650;
+  max-width: 11em;
+  font-size: clamp(2.75rem, 1.4rem + 5vw, 5.25rem);
+  font-weight: 560;
   line-height: 1;
-  letter-spacing: -0.05em;
+  letter-spacing: -0.055em;
+}
+
+.hero-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 28px 64px;
+  align-items: end;
+  justify-content: space-between;
 }
 
 .lead {
-  max-width: 34em;
+  max-width: 31em;
   color: var(--muted);
-  font-size: 1.125rem;
+  font-size: clamp(1.05rem, 1rem + 0.3vw, 1.2rem);
+  line-height: 1.5;
 }
 
-.hero-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 14px 24px;
-  align-items: center;
-  font-weight: 500;
-}
-
-.hero-panel {
+.hero-actions {
+  display: grid;
+  gap: 10px;
   min-width: 0;
-}
-
-.panel-hint {
-  width: fit-content;
-  margin: 14px 0 0 auto;
-  padding: 4px 12px;
-  border-radius: 6px;
-  background: var(--bg);
-  color: var(--muted);
-  font-size: 0.875rem;
-  text-align: right;
-}
-
-@media (max-width: 1080px) {
-  .hero-inner {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 40px;
-    padding-inline: 20px;
-  }
-
-  .hero-graph {
-    mask-image: linear-gradient(transparent 500px, #000 640px);
-  }
-
-  .hero-text {
-    max-width: 560px;
-    padding-top: 56px;
-  }
-
-  .panel-hint {
-    margin-left: 0;
-    text-align: left;
-  }
-}
-
-.panel-hint:empty {
-  display: none;
+  max-width: 100%;
 }

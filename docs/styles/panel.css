@@ -1,13 +1,18 @@
 .panel {
   display: grid;
   grid-template-rows: 50px minmax(0, 1fr);
+  position: relative;
+  width: min(1000px, 100% - 28px);
   height: 540px;
+  margin: 8px 14px 0 auto;
   overflow: hidden;
-  border-radius: 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
   background: var(--panel);
-  box-shadow: var(--shadow);
-  font: 400 13px/1.35 var(--system);
-  transform-origin: calc(100% - 100px) 0;
+  box-shadow: 0 30px 80px rgb(0 0 0 / 60%);
+  font: 400 13px/1.35 var(--font);
+  transform-origin: calc(100% - 90px) 0;
+  animation: drop 0.5s cubic-bezier(0.2, 0.9, 0.3, 1);
   transition: scale 0.16s ease-out, opacity 0.16s, visibility 0.16s;
 }
 
@@ -63,7 +68,7 @@
 }
 
 .panel-toolbar button:not(:disabled):hover {
-  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  background: var(--line);
 }
 
 .panel-toolbar button:disabled {
@@ -97,9 +102,9 @@
 }
 
 .panel-tabs [aria-selected="true"] {
-  box-shadow: inset 0 -2px var(--accent);
+  box-shadow: inset 0 -1px var(--ink);
   color: var(--ink);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .panel-list {
@@ -111,13 +116,15 @@
 .file {
   display: flex;
   align-items: center;
-  height: 30px;
-  padding-inline: 10px;
+  height: 32px;
+  margin: 2px 6px;
+  padding-inline: 8px;
+  border-radius: 6px;
 }
 
 .file.is-selected,
 .commit:first-child {
-  background: color-mix(in srgb, var(--accent) 13%, transparent);
+  background: rgb(255 255 255 / 7%);
 }
 
 .file input {
@@ -173,14 +180,14 @@
   height: 32px;
   padding-inline: 14px;
   border-radius: 7px;
-  background: var(--accent);
-  color: var(--accent-ink);
+  background: var(--ink);
+  color: var(--bg);
   font-weight: 600;
   text-align: center;
 }
 
 .panel .primary:disabled {
-  background: var(--panel-line);
+  background: rgb(255 255 255 / 9%);
   color: var(--muted);
   cursor: default;
 }
@@ -197,7 +204,7 @@
   height: 34px;
   padding: 0 14px;
   border-bottom: 1px solid var(--panel-line);
-  font: 500 13px/34px var(--system);
+  font: 500 13px/34px var(--font);
 }
 
 .diff-title .plus,
@@ -212,7 +219,7 @@
 
 .hunk {
   padding: 3px 14px;
-  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  background: rgb(255 255 255 / 3%);
   color: var(--muted);
   font-size: 11px;
 }
@@ -266,15 +273,15 @@ button.row-gutter:hover {
 }
 
 .t-key {
-  color: light-dark(#a3208a, #ff86c8);
+  color: #f59ad0;
 }
 
 .t-str {
-  color: light-dark(#a34700, #ffb067);
+  color: #f2b880;
 }
 
 .t-num {
-  color: light-dark(#6a35c9, #bfa0ff);
+  color: #bda6ff;
 }
 
 .t-com {
@@ -288,7 +295,7 @@ button.row-gutter:hover {
   justify-items: center;
   height: 100%;
   padding: 24px;
-  font: 400 13px/1.5 var(--system);
+  font: 400 13px/1.5 var(--font);
   text-align: center;
 }
 
@@ -300,9 +307,18 @@ button.row-gutter:hover {
   color: var(--accent);
 }
 
+@keyframes drop {
+  from {
+    opacity: 0.4;
+    translate: 0 -14px;
+  }
+}
+
 @media (max-width: 720px) {
   .panel {
+    width: calc(100% - 16px);
     height: auto;
+    margin-right: 8px;
   }
 
   .panel-toolbar {
