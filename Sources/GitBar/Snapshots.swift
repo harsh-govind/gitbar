@@ -1,0 +1,37 @@
+#if DEBUG
+import AppKit
+import GitCore
+
+/// Debug builds only: `GitBar --snapshots <folder>` walks through the main screens and saves each as a PNG.
+/// It commits and merges in the selected repository, so point it at a throwaway one.
+extension AppDelegate {
+    func runSnapshots(to dir: String, view: NSView) {
+        let s = store
+        func shot(_ name: String) async {
+            try? await Task.sleep(for: .milliseconds(1300))
+            guard let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { return }
+            view.cacheDisplay(in: view.bounds, to: rep)
+            try? rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: "\(dir)/\(name).png"))
+            print(name, "| error:", s.error ?? "-", "| files:", s.status.files.map(\.path), "| op:", s.operation?.rawValue ?? "-")
+        }
+        Task {
+            try? await Task.sleep(for: .seconds(1))
+            s.selection = ["src/forecast.js"]
+            await shot("1-changes")
+            if let d = s.diff, let l = d.lines.first(where: { $0.kind == .add }) { s.toggle(lines: [l.id]) }
+            await shot("2-partial")
+            s.foldout = .repos; await shot("3-repos")
+            s.foldout = .branches; await shot("4-branches")
+            s.foldout = nil; s.sheet = .merge(.merge); await shot("5-merge")
+            s.sheet = .clone; await shot("6-clone")
+            s.sheet = nil; s.toggleAll(); if s.allCheck != .on { s.toggleAll() }
+            s.summary = "Show a week of weather"; s.commitChanges(); await shot("7-committed")
+            s.tab = .history; await shot("8-history")
+            if let b = s.branches.first(where: { $0.name == "feature/units" }) { s.integrate(b, .merge) }
+            await shot("9-conflict")
+            s.askAbort(); await shot("10-confirm")
+            NSApp.terminate(nil)
+        }
+    }
+}
+#endif

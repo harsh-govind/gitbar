@@ -1,0 +1,68 @@
+<img src="docs/icon.png" width="96" alt="">
+
+# GitBar
+
+A git client that lives in the macOS menu bar. Click the icon, review your changes, commit, push, and get back to work.
+
+It's a native Swift app with no Dock icon and no dependencies. It runs the `git` already on your Mac.
+
+![Choosing which lines of a file to commit](docs/changes.png)
+
+## Install
+
+1. Download `GitBar.zip` from the [latest release](https://github.com/harsh-govind/gitbar/releases/latest) and unzip it.
+2. Move `GitBar.app` to Applications and open it.
+3. macOS blocks it the first time, because the app isn't notarized by Apple. Go to **System Settings → Privacy & Security** and choose **Open Anyway**.
+
+If you'd rather not run a download you can't verify, build it yourself:
+
+```sh
+git clone https://github.com/harsh-govind/gitbar.git
+cd gitbar
+./build.sh install
+```
+
+GitBar needs macOS 14 or later, on Apple silicon or Intel. It also needs git, which comes with the Command Line Tools: `xcode-select --install`.
+
+## What it does
+
+- **Repositories:** add one folder, or a parent folder to add every repository inside it. Clone, create, or publish to GitHub.
+- **Changes:** commit whole files, blocks or single lines. Amend, undo, stash, ignore and discard. Discarded files go to the Trash.
+- **Branches:** search, switch, create, rename and delete. Switching with uncommitted work asks whether to stash it or bring it along.
+- **Merging:** merge, squash or rebase, and see conflicts before you start. Then pick a side or edit, and continue or abort.
+- **History:** browse any branch. Revert, cherry-pick, reset, tag, or branch from a commit.
+- **Syncing:** fetch, pull, push, force push with lease, and pull requests.
+
+![Resolving a merge conflict](docs/conflict.png)
+
+### Signing in
+
+GitBar has no login of its own. It uses the credentials git already has (keychain or SSH), then falls back to the [GitHub CLI](https://cli.github.com). Signing in with `gh auth login` also turns on publishing, the pull request list, and picking from your repositories when cloning.
+
+### Shortcuts
+
+| Shortcut | Action |
+|---|---|
+| ⌘1 / ⌘2 | Changes / History |
+| ⌘T / ⌘B | Repositories / Branches |
+| ⌘O | Add folder |
+| ⇧⌘N | New branch |
+| ⌘Return | Commit |
+| ⌘P / ⇧⌘P | Push / Pull |
+| ⌘R | Refresh |
+| ⌘E | Open in editor |
+| Esc | Close the top layer, then the window |
+
+Right-click the menu bar icon for Add Folder, Open at Login and Quit.
+
+## Privacy
+
+There is no analytics, account or server. GitBar connects only to your git remotes, and to GitHub through `gh` if you use it. While the window is open, it fetches the current repository about every 10 minutes.
+
+## Not there yet
+
+Side-by-side diffs, syntax colouring, co-authors, and reordering commits by dragging. Contributions are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## License
+
+[MIT](LICENSE). GitBar is an independent project and isn't affiliated with GitHub.
