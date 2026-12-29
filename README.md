@@ -10,9 +10,17 @@ It's a native Swift app with no Dock icon and no dependencies. It runs the `git`
 
 ## Install
 
-1. Download `GitBar.zip` from the [latest release](https://github.com/harsh-govind/gitbar/releases/latest) and unzip it.
-2. Move `GitBar.app` to Applications and open it.
-3. macOS blocks it the first time, because the app isn't notarized by Apple. Go to **System Settings → Privacy & Security** and choose **Open Anyway**.
+With [Homebrew](https://brew.sh):
+
+```sh
+brew install --cask harsh-govind/tap/gitbar
+```
+
+Or download `GitBar.zip` from the [latest release](https://github.com/harsh-govind/gitbar/releases/latest), unzip it, and move `GitBar.app` to Applications.
+
+Either way, macOS blocks it the first time you open it, because the app isn't notarized by Apple. Go to **System Settings → Privacy & Security** and choose **Open Anyway**.
+
+To update, run `brew upgrade --cask gitbar`, or download the new version. If you already have GitBar in Applications, add `--force` to the install command to let Homebrew take over.
 
 If you'd rather not run a download you can't verify, build it yourself:
 

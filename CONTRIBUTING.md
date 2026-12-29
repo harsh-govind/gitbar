@@ -58,3 +58,4 @@ SelfTest is a plain executable because XCTest needs Xcode. Debug builds can save
 1. Change `VERSION` in `build.sh` and add an entry to `CHANGELOG.md`.
 2. Run `./build.sh release`, which creates a universal `dist/GitBar.zip`.
 3. Run `gh release create v<version> dist/GitBar.zip`.
+4. In [homebrew-tap](https://github.com/harsh-govind/homebrew-tap), set the new `version` in `Casks/gitbar.rb`, and `sha256` to the output of `shasum -a 256 dist/GitBar.zip`.
