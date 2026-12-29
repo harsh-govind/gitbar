@@ -6,7 +6,7 @@ enum Sheet {
     case rename(Branch)
     case deleteBranch(Branch)
     case switching(Branch)
-    case merge(MergeMode)
+    case merge(MergeMode, from: Branch? = nil)
     case clone
     case create(String)
     case publishRepo, repoSettings, appSettings

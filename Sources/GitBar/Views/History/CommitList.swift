@@ -22,7 +22,10 @@ struct CommitList: View {
             }
         }
         .overlay {
-            if store.commits.isEmpty { Text("No commits yet").foregroundStyle(.secondary) }
+            if store.commits.isEmpty {
+                Text(store.historyRef == nil ? "No commits yet" : "No commits here")
+                    .foregroundStyle(.secondary)
+            }
         }
     }
 }

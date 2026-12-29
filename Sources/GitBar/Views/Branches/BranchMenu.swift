@@ -12,9 +12,14 @@ struct BranchMenu: View {
         Button("View history") {
             store.foldout = nil
             store.tab = .history
-            store.showHistory(of: branch.isHead ? nil : branch.ref)
+            store.showHistory(of: branch.isHead ? nil : branch.ref, scope: .all)
         }
         if !branch.isHead {
+            Button("Compare with current branch") {
+                store.foldout = nil
+                store.tab = .history
+                store.showHistory(of: branch.ref)
+            }
             Button("Merge into current branch") { store.integrate(branch, .merge) }
             Button("Rebase current branch onto this") { store.integrate(branch, .rebase) }
         }

@@ -6,7 +6,7 @@ struct CommitMenu: View {
     let commit: Commit
 
     var body: some View {
-        let onCurrent = store.historyRef == nil
+        let onCurrent = store.showsCurrentBranch
         if onCurrent {
             let tidy = store.tidyCommits
             if tidy.contains(commit) {

@@ -5,6 +5,7 @@
         func captureActions() async {
             await captureCommit()
             await captureTidy()
+            await captureComparison()
             await captureConflict()
         }
 
@@ -33,6 +34,14 @@
             store.undoTidy()
             await capture("undone")
             print("after undo:", store.commits.map(\.subject))
+        }
+
+        private func captureComparison() async {
+            store.showHistory(of: "refs/heads/feature/units")
+            await capture("compare-behind")
+            store.showScope(.ahead)
+            await capture("compare-ahead")
+            store.showHistory(of: nil)
         }
 
         private func captureConflict() async {

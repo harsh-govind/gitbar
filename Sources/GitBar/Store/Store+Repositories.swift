@@ -37,6 +37,7 @@ extension Store {
         amending = false
         rewritten = nil
         historyRef = nil
+        comparison = nil
         commits = []
         historyKey = ""
         unpushed = []

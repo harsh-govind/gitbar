@@ -28,7 +28,7 @@ struct SheetContent: View {
         case .tidy(let c, let squash): TidySheet(commits: c, squash: squash)
         case .deleteBranch(let b): DeleteBranchSheet(branch: b)
         case .switching(let b): SwitchSheet(branch: b)
-        case .merge(let m): MergeSheet(mode: m)
+        case .merge(let mode, let branch): MergeSheet(mode: mode, picked: branch)
         case .clone: CloneSheet()
         case .create(let p): CreateSheet(path: p)
         case .publishRepo: PublishSheet()

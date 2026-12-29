@@ -12,8 +12,8 @@ extension Store {
 
     func loadHistory(force: Bool = false) async {
         guard let r = repo else { return }
-        if let h = historyRef, !branches.contains(where: { $0.ref == h }) { historyRef = nil }
-        let ref = historyRef ?? "HEAD"
+        if historyRef != nil, comparedBranch?.isHead != false { historyRef = nil }
+        let ref = historyRange
         let key =
             ref + (status.oid ?? "")
             + branches.map { $0.ref + "\($0.date.timeIntervalSince1970)" }.joined()
@@ -22,24 +22,18 @@ extension Store {
             status.oid == nil && historyRef == nil
             ? []
             : (try? await Git(r.path).log(ref, limit: max(100, min(commits.count, 1000)))) ?? []
-        guard repo == r, ref == historyRef ?? "HEAD" else { return }
+        guard repo == r, ref == historyRange else { return }
         historyKey = key
+        await loadComparison()
         commits = list
         moreHistory = list.count >= 100
         if commit == nil { commitID = tab == .history ? list.first?.sha : nil }
     }
 
-    func showHistory(of ref: String?) {
-        historyRef = ref
-        commits = []
-        commitID = nil
-        Task { await loadHistory(force: true) }
-    }
-
     func loadMoreHistory() {
         guard moreHistory, !loadingMore, let r = repo else { return }
         loadingMore = true
-        let ref = historyRef ?? "HEAD"
+        let ref = historyRange
         let key = historyKey
         Task {
             let more = (try? await Git(r.path).log(ref, skip: commits.count)) ?? []

@@ -5,8 +5,14 @@ struct MergeSheet: View {
     @EnvironmentObject var store: Store
     @LocalState var mode: MergeMode
     @LocalState private var query = ""
-    @LocalState private var picked: Branch?
+    @LocalState var picked: Branch?
     @LocalState private var preview: MergePreview?
+
+    init(mode: MergeMode, picked: Branch?) {
+        _mode = LocalState(initialValue: mode)
+        _picked = LocalState(initialValue: picked)
+    }
+
     private var list: [Branch] {
         store.branches.filter {
             !$0.isHead && (query.isEmpty || $0.name.localizedCaseInsensitiveContains(query))

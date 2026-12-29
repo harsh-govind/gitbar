@@ -90,6 +90,8 @@ final class Store: ObservableObject {
     @Published var amending = false
 
     @Published var historyRef: String?
+    @Published var historyScope = HistoryScope.behind
+    @Published var comparison: BranchComparison?
     @Published var commits: [Commit] = []
     @Published var moreHistory = false
     @Published var unpushed: Set<String> = []
