@@ -22,6 +22,15 @@ extension AppDelegate {
                 try? await Task.sleep(for: .milliseconds(700))
                 print("after shortcut, visible:", self.panel.isVisible, "app hidden:", NSApp.isHidden)
             }
+            for m in MenuBarStatus.allCases {
+                s.menuBarStatus = m
+                try? await Task.sleep(for: .milliseconds(600))
+                print("menu bar", m.rawValue, "title:", self.item.button?.title ?? "", "tip:", self.item.button?.toolTip ?? "")
+                if let b = self.item.button, let rep = b.bitmapImageRepForCachingDisplay(in: b.bounds) {
+                    b.cacheDisplay(in: b.bounds, to: rep)
+                    try? rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: "\(dir)/icon-\(m.rawValue).png"))
+                }
+            }
             s.sheet = .appSettings; await shot("0-settings"); s.sheet = nil
             s.selection = ["src/forecast.js"]
             await shot("1-changes")

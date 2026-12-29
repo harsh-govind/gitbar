@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Open GitBar from any app with ⌃⌥G, or a shortcut you choose.
+- The menu bar icon shows when repositories have uncommitted or unpushed work.
 - A settings screen for the shortcut, editor, terminal and login.
 - Closing the window returns you to the app you came from.
 

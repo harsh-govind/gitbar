@@ -8,6 +8,7 @@ struct AppSettingsSheet: View {
             Text("GitBar settings").font(.title3.weight(.semibold))
             Form {
                 LabeledContent("Open GitBar from anywhere") { ShortcutRecorder() }
+                Picker("Menu bar", selection: $store.menuBarStatus) { ForEach(MenuBarStatus.allCases) { Text($0.label).tag($0) } }
                 Toggle("Open at login", isOn: Binding(get: { store.opensAtLogin }, set: { _ in store.toggleLogin() }))
                 Picker("Editor", selection: Binding(get: { store.editor?.id ?? "" }, set: { store.editorID = $0 })) {
                     ForEach(store.installedEditors) { Text($0.name).tag($0.id) }

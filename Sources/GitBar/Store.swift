@@ -11,7 +11,11 @@ struct Repo: Identifiable, Hashable {
     var exists: Bool { FileManager.default.fileExists(atPath: path) }
 }
 
-struct RepoBadge { var changes = 0, ahead = 0, behind = 0 }
+struct RepoBadge: Equatable {
+    var changes = 0, ahead = 0, behind = 0
+    /// Work that exists only on this Mac.
+    var isWaiting: Bool { changes > 0 || ahead > 0 }
+}
 struct PartialPick { var diff: FileDiff; var excluded: Set<Int> }
 
 enum MergeMode: String { case merge = "Merge", squash = "Squash and merge", rebase = "Rebase" }
@@ -53,6 +57,9 @@ final class Store: ObservableObject {
     @Published var pinned = UserDefaults.standard.bool(forKey: "pinned") { didSet { UserDefaults.standard.set(pinned, forKey: "pinned") } }
     @Published var editorID = UserDefaults.standard.string(forKey: "editor") ?? "" { didSet { UserDefaults.standard.set(editorID, forKey: "editor") } }
     @Published var terminalID = UserDefaults.standard.string(forKey: "terminal") ?? "com.apple.Terminal" { didSet { UserDefaults.standard.set(terminalID, forKey: "terminal") } }
+    @Published var menuBarStatus = MenuBarStatus(rawValue: UserDefaults.standard.string(forKey: "menuBarStatus") ?? "") ?? .dot {
+        didSet { UserDefaults.standard.set(menuBarStatus.rawValue, forKey: "menuBarStatus") }
+    }
     @Published private(set) var shortcut = Shortcut.saved
     @Published var opensAtLogin = SMAppService.mainApp.status == .enabled
     @Published var tab = Tab.changes { didSet { if tab != oldValue { tabChanged() } } }
@@ -115,6 +122,8 @@ final class Store: ObservableObject {
     private var noticeTask: Task<Void, Never>?
 
     var git: Git { Git(repo?.path ?? "/") }
+    /// Repositories with uncommitted changes or commits to push.
+    var waiting: [Repo] { repos.filter { badges[$0.path]?.isWaiting == true } }
     var current: Branch? { branches.first(where: \.isHead) }
     var branchLabel: String { status.branch ?? operationBranch ?? status.oid.map { "Detached at \($0.prefix(7))" } ?? "No branch" }
     var commit: Commit? { commits.first { $0.sha == commitID } }
@@ -126,6 +135,13 @@ final class Store: ObservableObject {
         repos = (UserDefaults.standard.stringArray(forKey: "repos") ?? []).map(Repo.init)
         let last = UserDefaults.standard.string(forKey: "selected")
         if let r = repos.first(where: { $0.path == last }) ?? repos.first { select(r) }
+        loadBadges()
+        // Keeps the menu bar icon current while the window is closed.
+        let t = Timer(timeInterval: 120, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated { if self?.menuBarStatus != .off { self?.loadBadges() } }
+        }
+        t.tolerance = 30
+        RunLoop.main.add(t, forMode: .common)
     }
 
     // MARK: Repositories
@@ -204,9 +220,13 @@ final class Store: ObservableObject {
         }
     }
 
+    private var loadingBadges = false
     func loadBadges() {
+        guard !loadingBadges else { return }
+        loadingBadges = true
         let paths = repos.filter(\.exists).map(\.path)
         Task {
+            defer { loadingBadges = false }
             await withTaskGroup(of: (String, RepoBadge?).self) { group in
                 var it = paths.makeIterator()
                 func next() {
@@ -217,7 +237,7 @@ final class Store: ObservableObject {
                     }
                 }
                 for _ in 0..<5 { next() }
-                for await (p, b) in group { badges[p] = b; next() }
+                for await (p, b) in group { if badges[p] != b { badges[p] = b }; next() }
             }
         }
     }

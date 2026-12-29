@@ -1,4 +1,5 @@
 import AppKit
+import Combine
 import SwiftUI
 import ServiceManagement
 import GitCore
@@ -13,18 +14,21 @@ final class Panel: NSPanel {
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDelegate {
     let store = Store()
-    private var item: NSStatusItem!
+    private(set) var item: NSStatusItem!
     private(set) var panel: Panel!
     private var monitor: Any?
+    private var updates: AnyCancellable?
+    private var iconState = ""
     private var autoHidden = Date.distantPast
 
     func applicationDidFinishLaunching(_ note: Notification) {
         buildMainMenu()
         item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-        let image = NSImage(systemSymbolName: "arrow.triangle.branch", accessibilityDescription: "GitBar")
-        image?.isTemplate = true
-        item.button?.image = image
-        item.button?.toolTip = "GitBar"
+        item.button?.image = StatusIcon.image(dot: false)
+        item.button?.imagePosition = .imageLeading
+        // objectWillChange fires before the new values are in, hence the hop.
+        updates = store.objectWillChange.debounce(for: .milliseconds(200), scheduler: RunLoop.main)
+            .sink { [weak self] in MainActor.assumeIsolated { self?.updateIcon() } }
         item.button?.target = self
         item.button?.action = #selector(clicked)
         item.button?.sendAction(on: [.leftMouseDown, .rightMouseDown])
@@ -58,6 +62,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
 
     func applicationDidResignActive(_ n: Notification) { hideUnlessPinned() }
     func applicationShouldHandleReopen(_ s: NSApplication, hasVisibleWindows: Bool) -> Bool { show(); return false }
+
+    private func updateIcon() {
+        let names = store.waiting.map(\.name), mode = store.menuBarStatus
+        let state = mode.rawValue + names.joined(separator: "/")
+        guard state != iconState else { return }
+        iconState = state
+        let n = names.count
+        item.button?.image = StatusIcon.image(dot: mode == .dot && n > 0)
+        item.button?.title = mode == .count && n > 0 ? " \(n)" : ""
+        let list = names.prefix(5).joined(separator: ", ") + (n > 5 ? " and \(n - 5) more" : "")
+        item.button?.toolTip = n == 0 ? "GitBar" : "Uncommitted or unpushed: " + list
+        item.button?.setAccessibilityLabel(n == 0 ? "GitBar" : "GitBar, \(n) with uncommitted or unpushed work")
+    }
 
     private func buildPanel() {
         let d = UserDefaults.standard
