@@ -7,7 +7,7 @@ struct SheetHost: View {
         if let s = store.sheet {
             ZStack {
                 Color.black.opacity(0.28).contentShape(Rectangle()).onTapGesture { store.sheet = nil }
-                view(s).padding(20).frame(width: 420)
+                view(s).padding(20).frame(width: { if case .tidy = s { 560 } else { 420 } }())
                     .background(Color(nsColor: .windowBackgroundColor), in: RoundedRectangle(cornerRadius: 12))
                     .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(.primary.opacity(0.12)))
                     .shadow(color: .black.opacity(0.3), radius: 24, y: 8)
@@ -21,6 +21,7 @@ struct SheetHost: View {
             store.perform("Renaming") { try await $0.renameBranch(b.name, to: n) } }
         case let .tag(c): NameSheet(title: "Create tag", field: "Tag name", button: "Create tag", note: "Tags \(c.short), and goes to the remote with your next push.") { n in
             store.perform("Tagging") { try await $0.tag(n, at: c.sha) } }
+        case let .tidy(c, squash): TidySheet(commits: c, squash: squash)
         case let .deleteBranch(b): DeleteBranchSheet(branch: b)
         case let .switching(b): SwitchSheet(branch: b)
         case let .merge(m): MergeSheet(mode: m)

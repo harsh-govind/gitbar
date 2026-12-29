@@ -5,6 +5,7 @@
 - Open GitBar from any app with ⌃⌥G, or a shortcut you choose.
 - An all-repositories view, with fetch all and pull all.
 - The menu bar icon shows when repositories have uncommitted or unpushed work.
+- Reorder, squash and reword commits you haven't pushed, with undo.
 - Diffs have coloured code and a side-by-side view.
 - Pull requests show their checks, and you get a notification when yours finish.
 - GitBar tells you when a new version is out.

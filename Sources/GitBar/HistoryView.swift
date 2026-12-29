@@ -12,6 +12,15 @@ struct HistoryList: View {
                 ForEach(store.branches.filter { !$0.isHead }) { Text($0.name).tag($0.ref) }
             }.labelsHidden().padding(.horizontal, 12).padding(.vertical, 8)
             Divider()
+            if let r = store.rewritten, r.after == store.status.oid, store.historyRef == nil {
+                strip { Text("Commits updated").foregroundStyle(.secondary); Spacer(); Button("Undo") { store.undoTidy() } }
+            } else if store.tidyCommits.count > 1 {
+                strip {
+                    Text("\(store.tidyCommits.count) local commits").foregroundStyle(.secondary)
+                    Spacer()
+                    Button("Tidy up…") { store.sheet = .tidy(store.tidyCommits, squash: nil) }
+                }
+            }
             List(selection: $store.commitID) {
                 ForEach(store.commits) { c in
                     row(c).tag(c.sha).listRowSeparator(.hidden)
@@ -23,6 +32,13 @@ struct HistoryList: View {
                 if let c = store.commits.first(where: { ids.contains($0.sha) }) { menu(c) }
             }
             .overlay { if store.commits.isEmpty { Text("No commits yet").foregroundStyle(.secondary) } }
+        }
+    }
+
+    private func strip<C: View>(@ViewBuilder _ content: () -> C) -> some View {
+        VStack(spacing: 0) {
+            HStack { content() }.font(.caption).buttonStyle(.link).padding(.horizontal, 14).frame(height: 28).disabled(store.busy != nil)
+            Divider()
         }
     }
 
@@ -43,6 +59,11 @@ struct HistoryList: View {
     @ViewBuilder private func menu(_ c: Commit) -> some View {
         let onCurrent = store.historyRef == nil
         if onCurrent {
+            let tidy = store.tidyCommits
+            if tidy.contains(c) {
+                Button("Edit message…") { store.sheet = .tidy(tidy, squash: nil) }
+                if c != tidy.last { Button("Squash into the commit below…") { store.sheet = .tidy(tidy, squash: c.sha) } }
+            }
             if c.sha == store.status.oid {
                 Button("Amend…") { store.startAmend() }
                 if store.unpushed.contains(c.sha) { Button("Undo commit") { store.undoCommit() } }

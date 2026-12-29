@@ -56,6 +56,13 @@ extension AppDelegate {
             s.sheet = nil; s.toggleAll(); if s.allCheck != .on { s.toggleAll() }
             s.summary = "Show a week of weather"; s.commitChanges(); await shot("7-committed")
             s.tab = .history; await shot("8-history")
+            let list = s.tidyCommits
+            s.sheet = .tidy(list, squash: list.first?.sha); await shot("15-tidy")
+            if list.count == 3 {
+                s.tidy(onto: list[1].sha == list[2].sha ? nil : list[2].sha, [RewriteGroup(commits: [list[1].sha, list[0].sha], message: "Show a week, with units")])
+                await shot("16-tidied"); print("after tidy:", s.commits.map(\.subject))
+                s.undoTidy(); await shot("17-undone"); print("after undo:", s.commits.map(\.subject))
+            }
             if let b = s.branches.first(where: { $0.name == "feature/units" }) { s.integrate(b, .merge) }
             await shot("9-conflict")
             s.askAbort(); await shot("10-confirm")

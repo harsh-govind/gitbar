@@ -36,7 +36,7 @@ enum Sheet {
     case newBranch(from: String?, label: String)
     case rename(Branch), deleteBranch(Branch), switching(Branch)
     case merge(MergeMode)
-    case clone, create(String), publishRepo, repoSettings, appSettings, tag(Commit)
+    case clone, create(String), publishRepo, repoSettings, appSettings, tag(Commit), tidy([Commit], squash: String?)
     case confirm(Confirm)
 }
 
@@ -144,6 +144,8 @@ final class Store: ObservableObject {
 
     private var watcher: Watcher?
     private var refreshing = false, refreshAgain = false
+    /// The last tidy-up, while it can still be undone.
+    @Published var rewritten: RewriteResult?
     private var diffTask: Task<Void, Never>?
     private var historyKey = ""
     private var noticeTask: Task<Void, Never>?
@@ -191,6 +193,7 @@ final class Store: ObservableObject {
         branches = []; recent = []; stashes = []; remote = nil; webURL = nil; lastFetch = nil; defaultBranch = nil
         pullRequests = nil; pullRequestError = nil
         excluded = []; partial = [:]; selection = []; amending = false
+        rewritten = nil
         historyRef = nil; commits = []; historyKey = ""; unpushed = []; commitID = nil; commitFiles = []; commitFile = nil
         diff = nil; diffFile = nil
         if panelVisible { watch() }

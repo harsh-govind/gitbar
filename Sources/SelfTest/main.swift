@@ -192,10 +192,49 @@ do {
     check(Set(split.map(\.id)).count == split.count, "side-by-side rows have unique ids")
     check(Updates.isNewer("1.10.0", than: "1.9.2") && Updates.isNewer("2", than: "1.9"), "newer versions")
     check(!Updates.isNewer("1.0", than: "1.0.0") && !Updates.isNewer("1.0.0", than: "1.1"), "same and older versions")
+    // Rewriting commits, in a repository of its own whose path needs quoting
+    let odd = tmp + "/it's odd"
+    try await Git.initialize(at: odd)
+    let w = Git(odd)
+    try await w.setConfig("user.name", "Test"); try await w.setConfig("user.email", "t@example.com"); try await w.setConfig("commit.gpgsign", "false")
+    try await w.setConfig("rebase.autosquash", "true"); try await w.setConfig("rebase.missingCommitsCheck", "error")
+    for n in ["a", "b", "c", "d"] {
+        try n.write(toFile: odd + "/" + n, atomically: true, encoding: .utf8)
+        try await w.commit(message: n == "d" ? "fixup! a" : "add \(n)\n\n# body \(n)", files: try await w.status().files)
+    }
+    let shas = try await w.log().map(\.sha)   // newest first: d c b a
+    try "wip".write(toFile: odd + "/a", atomically: true, encoding: .utf8)
+    try "new".write(toFile: odd + "/untracked", atomically: true, encoding: .utf8)
+    let done = try await w.rewrite(onto: shas[3], [RewriteGroup(commits: [shas[1]]), RewriteGroup(commits: [shas[2], shas[0]], message: "b and d\n\n# kept")])
+    var now = try await w.log()
+    check(done.outcome == .done && now.map(\.subject) == ["b and d", "add c", "add a"] && now[0].body == "# kept" && now[1].body == "# body c", "reorder, squash and reword")
+    let dirty = try await w.status().files.map(\.path)
+    check(dirty == ["a", "untracked"] && done.canUndo, "uncommitted work survives a rewrite")
+    try await w.undoRewrite(done)
+    now = try await w.log()
+    let restored = try await w.status().files.map(\.path)
+    check(now.map(\.sha) == shas && restored == ["a", "untracked"], "undo a rewrite")
+    let rooted = try await w.rewrite(onto: nil, [RewriteGroup(commits: [shas[3], shas[2], shas[1], shas[0]], message: "all")])
+    now = try await w.log()
+    check(rooted.canUndo && now.map(\.subject) == ["all"], "squash down to the first commit")
+    do { _ = try await w.rewrite(onto: nil, [RewriteGroup(commits: [shas[3]])]); check(false, "stale rewrite refused") } catch { check(true, "stale rewrite refused") }
+    try await w.discard(try await w.status().files)
+    for v in ["1", "2"] {
+        try v.write(toFile: odd + "/a", atomically: true, encoding: .utf8)
+        try await w.commit(message: v, files: try await w.status().files)
+    }
+    let two = try await w.log().map(\.sha)
+    let clash = try await w.rewrite(onto: two[2], [RewriteGroup(commits: [two[0]]), RewriteGroup(commits: [two[1]])])
+    let paused = await w.operation()?.0
+    check(clash.outcome == .conflicts && paused == .rebase, "a conflicting reorder pauses")
+    try await w.abort(.rebase)
+    now = try await w.log()
+    check(now.map(\.sha) == two, "aborting it restores the commits")
+
     check(Git.webURL("git@github.com:o/r.git")?.absoluteString == "https://github.com/o/r", "scp URL")
     check(Git.webURL("https://user@github.com/o/r.git")?.absoluteString == "https://github.com/o/r", "https URL")
     check(Git.webURL("ssh://git@github.com:22/o/r")?.absoluteString == "https://github.com/o/r", "ssh URL")
-    check(Set(Git.discover(in: tmp)) == [root, tmp + "/clone"], "discover repositories")
+    check(Set(Git.discover(in: tmp)) == [root, tmp + "/clone", odd], "discover repositories")
 } catch { check(false, "unexpected error: \(error.localizedDescription)") }
 try? fm.removeItem(atPath: tmp)
 print(failures == 0 ? "\nAll passed" : "\n\(failures) failed")

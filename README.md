@@ -32,7 +32,7 @@ GitBar needs macOS 14 or later, on Apple silicon or Intel. It also needs git, wh
 - **Diffs:** coloured code, in one column or side by side.
 - **Branches:** search, switch, create, rename and delete. Switching with uncommitted work asks whether to stash it or bring it along.
 - **Merging:** merge, squash or rebase, and see conflicts before you start. Then pick a side or edit, and continue or abort.
-- **History:** browse any branch. Revert, cherry-pick, reset, tag, or branch from a commit.
+- **History:** browse any branch. Reorder, squash and reword commits before you push them. Revert, cherry-pick, reset, tag, or branch from a commit.
 - **At a glance:** the menu bar icon shows a dot, or a count, when a repository has uncommitted or unpushed work.
 - **Syncing:** fetch, pull, push and force push with lease.
 - **Pull requests:** list, check out and create them, see whether their checks passed, and get a notification when yours finish.
