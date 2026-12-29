@@ -1,7 +1,4 @@
 #!/bin/sh
-# ./build.sh            builds dist/GitBar.app for this Mac
-# ./build.sh install    also copies it to /Applications and opens it
-# ./build.sh release    builds for Apple silicon and Intel, and zips it
 set -e
 cd "$(dirname "$0")"
 VERSION=1.0.0

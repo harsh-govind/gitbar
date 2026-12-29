@@ -1,0 +1,20 @@
+import Foundation
+import GitCore
+
+enum Sheet {
+    case newBranch(from: String?, label: String)
+    case rename(Branch)
+    case deleteBranch(Branch)
+    case switching(Branch)
+    case merge(MergeMode)
+    case clone
+    case create(String)
+    case publishRepo, repoSettings, appSettings
+    case tag(Commit)
+    case tidy([Commit], squash: String?)
+    case confirm(Confirm)
+
+    var width: CGFloat {
+        if case .tidy = self { Layout.wideSheetWidth } else { Layout.sheetWidth }
+    }
+}

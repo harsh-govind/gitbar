@@ -15,16 +15,41 @@ swift run SelfTest     # tests the git engine on throwaway repositories
 
 ## Where things are
 
-- `Sources/GitCore` runs git and parses its output. It has no UI code.
-- `Sources/GitBar` is the app. `Store.swift` holds its state and actions; the other files are views.
-- `Sources/SelfTest` checks GitCore from start to finish. It's a plain executable because XCTest needs Xcode.
+```
+Sources/
+  GitCore/          runs git and parses its output, with no UI code
+    Git/            one file per area: commit, branches, merge, sync…
+    Diff/  Highlighting/  Checks/  Models/  Shell/  Updates/  Constants/
+  GitBar/           the app
+    App/            app delegate, window and menus
+    Store/          state in Store.swift, actions in one extension per area
+    Views/          one folder per feature, one view per file
+    Types/  Constants/  Services/  Support/
+    Debug/          screenshots, in debug builds only
+  SelfTest/         checks GitCore from start to finish
+```
 
-Debug builds can save a picture of each screen: `.build/debug/GitBar --snapshots <folder>`. This commits and merges in the selected repository, so use one you can throw away.
+SelfTest is a plain executable because XCTest needs Xcode. Debug builds can save a picture of each screen with `.build/debug/GitBar --snapshots <folder>`. This commits and merges in the selected repository, so use one you can throw away.
+
+## Code style
+
+- No comments. Use clear names and small functions, and put background that can't be seen in the code in this file.
+- One type or view per file, in the folder of its feature. Aim for under 100 lines.
+- Fixed values go in `Constants`, shared types in `Types`, saved settings in `Preferences`.
+- One view modifier per line. Run `swift format -i -r Sources` before committing.
+
+## Good to know
+
+- Use `@LocalState` instead of `@State`. Newer SDKs make `@State` a macro whose plugin only ships with full Xcode, and the alias avoids it.
+- Pass `--literal-pathspecs` only to commands that take file names. Set for everything, it breaks `git stash` and people's hooks.
+- A commit works on a backup of the index, which is put back if anything fails, such as a pre-commit hook.
+- A partial commit is refused if the file changed after its lines were picked.
+- Look stashes up by hash. `stash@{n}` moves when others are added or removed.
+- Squash and reorder run a real `git rebase`. Its files live in `.git/gitbar-rewrite`, because a conflict can pause it for a long time.
 
 ## Before you open a pull request
 
 - Run `swift run SelfTest`. If you change GitCore, add a check for it.
-- Use `@LocalState` instead of `@State`. `LocalState.swift` explains why.
 - Anything that can lose work needs a confirmation, or a way back.
 - Include a screenshot for visual changes.
 
