@@ -4,7 +4,7 @@ import SwiftUI
 struct TidySheet: View {
     @EnvironmentObject var store: Store
     let commits: [Commit]
-    let squash: String?
+    let squash: Set<String>
     @LocalState private var items: [TidyItem] = []
 
     var body: some View {
@@ -29,7 +29,7 @@ struct TidySheet: View {
         }
         .onAppear {
             items = commits.map {
-                TidyItem(commit: $0, subject: $0.subject, squash: $0.sha == squash)
+                TidyItem(commit: $0, subject: $0.subject, squash: squash.contains($0.sha))
             }
             settle()
         }

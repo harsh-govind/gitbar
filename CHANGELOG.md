@@ -7,6 +7,7 @@
 - Show more of the file around a change.
 - Compare any branch with the current one.
 - Credit co-authors on a commit.
+- Select several commits to view, squash or cherry-pick together.
 - Open GitBar from any app with ⌃⌥G, or a shortcut you choose.
 - An all-repositories view, with fetch all and pull all.
 - The menu bar icon shows when repositories have uncommitted or unpushed work.

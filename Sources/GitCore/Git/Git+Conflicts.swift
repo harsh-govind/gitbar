@@ -30,6 +30,7 @@ extension Git {
             try await run(["commit", "--no-edit"])
             return .done
         }
+        if op == .cherryPick { return try await pick(["cherry-pick", "--continue"]) }
         return try await outcome([op.rawValue, "--continue"])
     }
 

@@ -5,12 +5,12 @@ extension Store {
         diffTask?.cancel()
         let g = git
         let file: FileChange?
-        let c: Commit?
+        let span: CommitSpan?
         if tab == .history {
-            c = commit
+            span = commitSpan
             file = commitFiles.first { $0.path == commitFile }
         } else {
-            c = nil
+            span = nil
             file = selection.count == 1 ? status.files.first { $0.path == selection.first } : nil
         }
         loadConflict(tab == .changes ? file : nil)
@@ -23,13 +23,13 @@ extension Store {
         diffTask = Task {
             do {
                 let d =
-                    if let c {
-                        try await g.diff(file, in: c, options: options)
+                    if let span {
+                        try await g.diff(file, in: span, options: options)
                     } else {
                         try await g.diff(file, options: options)
                     }
                 guard !Task.isCancelled else { return }
-                if c == nil, !options.ignoresWhitespace { carryPartial(file.path, to: d) }
+                if span == nil, !options.ignoresWhitespace { carryPartial(file.path, to: d) }
                 guard diff != d || diffFile != file else { return }
                 let (colors, rows) = await Task.detached {
                     (d.highlighted(path: file.path), d.sideBySide)

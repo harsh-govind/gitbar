@@ -40,8 +40,10 @@ extension Git {
         return await emptyTree()
     }
 
-    public func files(in c: Commit) async throws -> [FileChange] {
-        let r = try await run(["diff", "--name-status", "-z", "-M", await base(of: c), c.sha])
+    public func files(in span: CommitSpan) async throws -> [FileChange] {
+        let r = try await run([
+            "diff", "--name-status", "-z", "-M", await base(of: span.oldest), span.newest.sha,
+        ])
         var it = r.out.split(separator: 0).map { String(decoding: $0, as: UTF8.self) }
             .makeIterator()
         var files: [FileChange] = []
@@ -60,11 +62,13 @@ extension Git {
 
     public func diff(
         _ f: FileChange,
-        in c: Commit,
+        in span: CommitSpan,
         options: DiffOptions = DiffOptions()
     ) async throws -> FileDiff {
         let r = try await run(
-            Self.literal + Self.diffFlags + options.flags + [await base(of: c), c.sha, "--"]
+            Self.literal + Self.diffFlags + options.flags + [
+                await base(of: span.oldest), span.newest.sha, "--",
+            ]
                 + [f.oldPath, f.path].compactMap { $0 }
         )
         return FileDiff(parsing: r.out, options: options)

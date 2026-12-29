@@ -4,7 +4,7 @@ struct CommitList: View {
     @EnvironmentObject var store: Store
 
     var body: some View {
-        List(selection: $store.commitID) {
+        List(selection: $store.commitIDs) {
             ForEach(store.commits) { commit in
                 CommitRow(commit: commit)
                     .tag(commit.sha)
@@ -17,8 +17,11 @@ struct CommitList: View {
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
         .contextMenu(forSelectionType: String.self) { ids in
-            if let commit = store.commits.first(where: { ids.contains($0.sha) }) {
-                CommitMenu(commit: commit)
+            let picked = store.commits.filter { ids.contains($0.sha) }
+            if picked.count == 1 {
+                CommitMenu(commit: picked[0])
+            } else if !picked.isEmpty {
+                CommitsMenu(commits: picked)
             }
         }
         .overlay {

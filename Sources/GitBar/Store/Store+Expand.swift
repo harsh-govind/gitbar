@@ -28,6 +28,6 @@ extension Store {
     }
 
     private func expansionKey(_ file: FileChange) -> String {
-        (tab == .history ? commitID ?? "" : "changes") + ":" + file.path
+        (tab == .history ? commitSpan?.id ?? "" : "changes") + ":" + file.path
     }
 }

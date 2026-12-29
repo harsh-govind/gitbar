@@ -15,7 +15,7 @@ func testRebases(_ report: Report, _ fixture: Fixture) async throws {
     let t2 = try await git.log()[0]
     try await git.switchTo(try await fixture.branch("main"), locals: try await git.branches())
     report.check(
-        try await git.cherryPick(t2) == .done && fixture.read("t2.txt") == "t2",
+        try await git.cherryPick([t2]) == .done && fixture.read("t2.txt") == "t2",
         "cherry-pick"
     )
     report.check(

@@ -13,7 +13,7 @@ struct TidyBar: View {
             strip("Commits updated", button: "Undo") { store.undoTidy() }
         } else if store.tidyCommits.count > 1 {
             strip("\(store.tidyCommits.count) local commits", button: "Tidy up…") {
-                store.sheet = .tidy(store.tidyCommits, squash: nil)
+                store.sheet = .tidy(store.tidyCommits, squash: [])
             }
         }
     }

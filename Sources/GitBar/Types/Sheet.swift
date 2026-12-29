@@ -12,7 +12,7 @@ enum Sheet {
     case publishRepo, repoSettings, appSettings
     case tag(Commit)
     case coAuthor
-    case tidy([Commit], squash: String?)
+    case tidy([Commit], squash: Set<String>)
     case confirm(Confirm)
 
     var width: CGFloat {

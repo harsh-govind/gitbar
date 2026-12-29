@@ -19,7 +19,7 @@ struct ChangesDetail: View {
                 if f.kind == .conflicted, let conflict = store.conflictFile {
                     ConflictEditor(file: f, conflict: conflict).id(f.path)
                 } else {
-                    DiffBody(file: f, diff: d, commit: nil).id(f.path)
+                    DiffBody(file: f, diff: d, span: nil).id(f.path)
                 }
             }
         } else {

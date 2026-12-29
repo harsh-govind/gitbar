@@ -1,12 +1,13 @@
 import GitCore
 
 extension Store {
-    func cherryPick(_ c: Commit) {
+    func cherryPick(_ picked: [Commit]) {
+        let name = picked.count == 1 ? picked[0].short : "\(picked.count) commits"
         perform("Cherry-picking") {
             self.report(
-                try await $0.cherryPick(c),
-                "Cherry-picked \(c.short)",
-                nothing: "Nothing to apply"
+                try await $0.cherryPick(picked.reversed()),
+                "Cherry-picked \(name)",
+                nothing: "Those changes are already here"
             )
         }
     }

@@ -10,10 +10,10 @@ struct CommitMenu: View {
         if onCurrent {
             let tidy = store.tidyCommits
             if tidy.contains(commit) {
-                Button("Edit message…") { store.sheet = .tidy(tidy, squash: nil) }
+                Button("Edit message…") { store.sheet = .tidy(tidy, squash: []) }
                 if commit != tidy.last {
                     Button("Squash into the commit below…") {
-                        store.sheet = .tidy(tidy, squash: commit.sha)
+                        store.sheet = .tidy(tidy, squash: [commit.sha])
                     }
                 }
             }
@@ -27,7 +27,7 @@ struct CommitMenu: View {
             }
             Button("Revert changes in this commit") { store.revert(commit) }
         } else {
-            Button("Cherry-pick onto \(store.branchLabel)") { store.cherryPick(commit) }
+            Button("Cherry-pick onto \(store.branchLabel)") { store.cherryPick([commit]) }
         }
         Divider()
         Button("New branch from here…") {

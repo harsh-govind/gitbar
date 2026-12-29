@@ -25,7 +25,9 @@
 
         private func captureTidy() async {
             let commits = store.tidyCommits
-            store.sheet = .tidy(commits, squash: commits.first?.sha)
+            store.commitIDs = Set(commits.prefix(2).map(\.sha))
+            await capture("commits-together")
+            store.sheet = .tidy(commits, squash: Set(commits.prefix(1).map(\.sha)))
             await capture("tidy")
             guard commits.count == 3 else { return }
             let group = RewriteGroup(

@@ -16,7 +16,7 @@ extension Store {
         perform("Rewriting commits") { g in
             let r = try await g.rewrite(onto: base, groups)
             self.rewritten = r.canUndo ? r : nil
-            self.commitID = nil
+            self.commitIDs = []
             self.say(
                 r.outcome == .conflicts ? "Resolve the conflicts to continue" : "Commits updated"
             )
@@ -28,7 +28,7 @@ extension Store {
         perform("Undoing") {
             try await $0.undoRewrite(r)
             self.rewritten = nil
-            self.commitID = nil
+            self.commitIDs = []
             self.say("Commits are back as they were")
         }
     }

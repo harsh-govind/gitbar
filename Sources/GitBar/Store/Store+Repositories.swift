@@ -42,7 +42,7 @@ extension Store {
         commits = []
         historyKey = ""
         unpushed = []
-        commitID = nil
+        commitIDs = []
         commitFiles = []
         commitFile = nil
         diff = nil

@@ -22,7 +22,7 @@ func testDiffOptions(_ report: Report) async throws {
     try await git.commit(message: "change", files: [file])
     let commit = try await git.log()[0]
     report.check(
-        try await git.diff(file, in: commit, options: hidden).added == 1,
+        try await git.diff(file, in: CommitSpan(commit), options: hidden).added == 1,
         "whitespace changes can be hidden in history"
     )
 }

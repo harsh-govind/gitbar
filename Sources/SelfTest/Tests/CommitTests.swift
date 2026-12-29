@@ -22,5 +22,8 @@ func testCommits(_ report: Report, _ fixture: Fixture) async throws {
     try await git.commit(message: "second\n\nbody text", files: s.files)
     let log = try await git.log()
     report.check(log.count == 2 && log[0].subject == "second" && log[0].body == "body text", "log")
-    report.check(try await git.files(in: log[1]).count == 2, "files in fixture.root commit")
+    report.check(
+        try await git.files(in: CommitSpan(log[1])).count == 2,
+        "files in fixture.root commit"
+    )
 }

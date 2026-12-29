@@ -29,7 +29,7 @@ extension Store {
 
     private func reloadHistory() {
         commits = []
-        commitID = nil
+        commitIDs = []
         Task { await loadHistory(force: true) }
     }
 }

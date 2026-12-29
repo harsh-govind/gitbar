@@ -97,8 +97,8 @@ final class Store: ObservableObject {
     @Published var commits: [Commit] = []
     @Published var moreHistory = false
     @Published var unpushed: Set<String> = []
-    @Published var commitID: String? {
-        didSet { if commitID != oldValue { loadCommit() } }
+    @Published var commitIDs: Set<String> = [] {
+        didSet { if commitIDs != oldValue { loadCommit() } }
     }
     @Published var commitFiles: [FileChange] = []
     @Published var commitFile: String? {

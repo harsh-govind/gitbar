@@ -1,12 +1,10 @@
 import GitCore
 
 extension Store {
-    var commit: Commit? { commits.first { $0.sha == commitID } }
-
     func tabChanged() {
         diff = nil
         diffFile = nil
-        if tab == .history, commitID == nil { commitID = commits.first?.sha }
+        if tab == .history, commitIDs.isEmpty { selectCommit(commits.first?.sha) }
         loadDiff()
     }
 
@@ -27,7 +25,12 @@ extension Store {
         await loadComparison()
         commits = list
         moreHistory = list.count >= 100
-        if commit == nil { commitID = tab == .history ? list.first?.sha : nil }
+        let kept = commitIDs.intersection(list.map(\.sha))
+        if !kept.isEmpty {
+            commitIDs = kept
+        } else {
+            selectCommit(tab == .history ? list.first?.sha : nil)
+        }
     }
 
     func loadMoreHistory() {
@@ -42,19 +45,6 @@ extension Store {
             let have = Set(commits.map(\.sha))
             commits += more.filter { !have.contains($0.sha) }
             moreHistory = more.count == 100
-        }
-    }
-
-    func loadCommit() {
-        commitFiles = []
-        commitFile = nil
-        guard let c = commit else { return }
-        let g = git
-        Task {
-            let f = (try? await g.files(in: c)) ?? []
-            guard commitID == c.sha else { return }
-            commitFiles = f
-            commitFile = f.first?.path
         }
     }
 }

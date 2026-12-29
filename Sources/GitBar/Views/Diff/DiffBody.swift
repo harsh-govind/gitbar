@@ -4,7 +4,7 @@ import SwiftUI
 struct DiffBody: View {
     let file: FileChange
     let diff: FileDiff
-    let commit: Commit?
+    let span: CommitSpan?
     @LocalState private var showsLarge = false
 
     private var isImage: Bool {
@@ -13,7 +13,7 @@ struct DiffBody: View {
 
     var body: some View {
         if isImage {
-            ImageDiff(file: file, commit: commit)
+            ImageDiff(file: file, span: span)
         } else if diff.isBinary {
             Empty(icon: "doc.zipper", title: "Binary file", text: "There is no text to compare.")
         } else if file.path.hasSuffix("/") {
@@ -27,7 +27,7 @@ struct DiffBody: View {
         } else if diff.lines.count > Limits.diffLines, !showsLarge {
             largeDiff
         } else {
-            DiffLines(diff: diff, isCommitted: commit != nil)
+            DiffLines(diff: diff, isCommitted: span != nil)
         }
     }
 

@@ -3,7 +3,7 @@ import SwiftUI
 
 struct ImageDiff: View {
     @EnvironmentObject var store: Store
-    let file: FileChange, commit: Commit?
+    let file: FileChange, span: CommitSpan?
     @LocalState private var before: NSImage?
     @LocalState private var after: NSImage?
 
@@ -14,14 +14,14 @@ struct ImageDiff: View {
         }
         .padding(20)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .task(id: (commit?.sha ?? "") + "\(store.diff?.header.hashValue ?? 0)") {
+        .task(id: (span?.id ?? "") + "\(store.diff?.header.hashValue ?? 0)") {
             let g = store.git
             let old = file.oldPath ?? file.path
-            if let c = commit {
-                if let p = c.parents.first {
+            if let span {
+                if let p = span.oldest.parents.first {
                     before = await g.blob(old, at: p).flatMap { NSImage(data: $0) }
                 }
-                after = await g.blob(file.path, at: c.sha).flatMap { NSImage(data: $0) }
+                after = await g.blob(file.path, at: span.newest.sha).flatMap { NSImage(data: $0) }
             } else {
                 before = await g.blob(old, at: "HEAD").flatMap { NSImage(data: $0) }
                 after = FileManager.default.contents(atPath: g.root + "/" + file.path).flatMap {

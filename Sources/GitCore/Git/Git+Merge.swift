@@ -31,10 +31,6 @@ extension Git {
         try await outcome(["rebase", ref])
     }
 
-    public func cherryPick(_ c: Commit) async throws -> Outcome {
-        try await outcome(["cherry-pick"] + (c.parents.count > 1 ? ["-m", "1"] : []) + [c.sha])
-    }
-
     public func revert(_ c: Commit) async throws -> Outcome {
         try await outcome(
             ["revert", "--no-edit"] + (c.parents.count > 1 ? ["-m", "1"] : []) + [c.sha]
