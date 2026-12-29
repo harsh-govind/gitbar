@@ -2,6 +2,7 @@ import SwiftUI
 import GitCore
 
 struct DiffHeader: View {
+    @EnvironmentObject var store: Store
     let file: FileChange, diff: FileDiff
     var body: some View {
         HStack(spacing: 8) {
@@ -12,6 +13,9 @@ struct DiffHeader: View {
             if !diff.lines.isEmpty {
                 Text("+\(diff.added)").foregroundStyle(.green)
                 Text("−\(diff.removed)").foregroundStyle(.red)
+                Button { store.sideBySide.toggle() } label: { Image(systemName: store.sideBySide ? "rectangle" : "rectangle.split.2x1") }
+                    .buttonStyle(IconButton()).help(store.sideBySide ? "Show in one column" : "Show side by side")
+                    .accessibilityLabel(store.sideBySide ? "Show in one column" : "Show side by side")
             }
         }
         .font(.callout.monospacedDigit()).padding(.horizontal, 14).frame(height: 34).overlay(alignment: .bottom) { Divider() }
@@ -38,26 +42,63 @@ struct DiffBody: View {
             let pick = commit == nil && store.canPickLines
             ScrollView {
                 LazyVStack(spacing: 0) {
-                    ForEach(diff.lines) { l in
-                        LineView(line: l, pickable: pick, picked: pick && l.isChange && store.isPicked(l)) {
-                            store.toggle(lines: l.kind == .hunk ? diff.changes(inHunk: l.id) : [l.id])
-                        }.equatable()
-                    }
+                    if store.sideBySide {
+                        ForEach(store.diffRows) { row in
+                            if let l = row.full { line(l, pick) }
+                            else {
+                                HStack(alignment: .top, spacing: 0) {
+                                    half(row.left, .old, pick)
+                                    Color.primary.opacity(0.12).frame(width: 1)
+                                    half(row.right, .new, pick)
+                                }.fixedSize(horizontal: false, vertical: true)
+                            }
+                        }
+                    } else { ForEach(diff.lines) { line($0, pick) } }
                 }.padding(.bottom, 12)
             }
         }
     }
 }
 
+extension DiffBody {
+    fileprivate func line(_ l: DiffLine, _ pick: Bool, _ side: LineView.Side = .both) -> some View {
+        LineView(line: l, spans: store.diffColors[l.id] ?? [], side: side, pickable: pick, picked: pick && l.isChange && store.isPicked(l)) {
+            store.toggle(lines: l.kind == .hunk ? diff.changes(inHunk: l.id) : [l.id])
+        }.equatable()
+    }
+    @ViewBuilder fileprivate func half(_ l: DiffLine?, _ side: LineView.Side, _ pick: Bool) -> some View {
+        if let l { line(l, pick, side).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top) }
+        else { Color.primary.opacity(0.04).frame(maxWidth: .infinity, maxHeight: .infinity) }
+    }
+}
+
+extension CodeSpan.Kind {
+    var color: Color {
+        switch self {
+        case .keyword: .pink
+        case .string: .orange
+        case .comment: .secondary
+        case .number: .purple
+        case .type: .teal
+        }
+    }
+}
+
 struct LineView: View, Equatable {
-    let line: DiffLine, pickable: Bool, picked: Bool
+    enum Side { case both, old, new }
+    let line: DiffLine, spans: [CodeSpan], side: Side, pickable: Bool, picked: Bool
     let toggle: () -> Void
-    static func == (a: LineView, b: LineView) -> Bool { a.line == b.line && a.pickable == b.pickable && a.picked == b.picked }
+    static func == (a: LineView, b: LineView) -> Bool { a.line == b.line && a.spans == b.spans && a.side == b.side && a.pickable == b.pickable && a.picked == b.picked }
 
     private var tint: Color { line.kind == .add ? .green : (line.kind == .del ? .red : .clear) }
     private var text: AttributedString {
         var s = AttributedString(line.text.isEmpty ? " " : line.text)
-        if let e = line.emphasis, e.upperBound <= line.text.count {
+        let count = line.text.count
+        for c in spans where c.range.upperBound <= count {
+            let a = s.index(s.startIndex, offsetByCharacters: c.range.lowerBound), b = s.index(a, offsetByCharacters: c.range.count)
+            s[a..<b].foregroundColor = c.kind.color
+        }
+        if let e = line.emphasis, e.upperBound <= count {
             let a = s.index(s.startIndex, offsetByCharacters: e.lowerBound), b = s.index(s.startIndex, offsetByCharacters: e.upperBound)
             s[a..<b].backgroundColor = tint.opacity(0.32)
         }
@@ -79,14 +120,15 @@ struct LineView: View, Equatable {
                     .frame(maxWidth: .infinity, alignment: .leading).fixedSize(horizontal: false, vertical: true).padding(.trailing, 10)
             }
             .font(.system(size: 12, design: .monospaced)).padding(.vertical, 1)
+            .frame(maxHeight: side == .both ? nil : .infinity, alignment: .top)
             .background(tint.opacity(0.11))
         }
     }
 
     @ViewBuilder private var gutter: some View {
         let numbers = HStack(spacing: 0) {
-            Text(line.old.map(String.init) ?? "").frame(width: 38, alignment: .trailing)
-            Text(line.new.map(String.init) ?? "").frame(width: 38, alignment: .trailing)
+            if side != .new { Text(line.old.map(String.init) ?? "").frame(width: 38, alignment: .trailing) }
+            if side != .old { Text(line.new.map(String.init) ?? "").frame(width: 38, alignment: .trailing) }
         }
         .padding(.trailing, 6).font(.system(size: 10.5, design: .monospaced))
         .foregroundStyle(picked ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary))

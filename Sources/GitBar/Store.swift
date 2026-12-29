@@ -124,6 +124,10 @@ final class Store: ObservableObject {
     @Published var selection: Set<String> = [] { didSet { if selection != oldValue { loadDiff() } } }
     @Published var diff: FileDiff?
     @Published var diffFile: FileChange?
+    @Published var diffColors: [Int: [CodeSpan]] = [:]
+    /// Kept rather than computed in the view, which redraws on every keystroke.
+    @Published var diffRows: [DiffRow] = []
+    @Published var sideBySide = UserDefaults.standard.bool(forKey: "sideBySide") { didSet { UserDefaults.standard.set(sideBySide, forKey: "sideBySide") } }
     @Published var summary = ""
     @Published var details = ""
     @Published var amending = false
@@ -397,7 +401,10 @@ final class Store: ObservableObject {
                 let d = if let c { try await g.diff(file, in: c) } else { try await g.diff(file) }
                 guard !Task.isCancelled else { return }
                 if c == nil { carryPartial(file.path, to: d) }
-                if diff != d || diffFile != file { diff = d; diffFile = file }
+                guard diff != d || diffFile != file else { return }
+                let (colors, rows) = await Task.detached { (d.highlighted(path: file.path), d.sideBySide) }.value
+                guard !Task.isCancelled else { return }
+                diffColors = colors; diffRows = rows; diff = d; diffFile = file
             } catch {
                 guard !Task.isCancelled else { return }
                 diff = FileDiff(); diffFile = file

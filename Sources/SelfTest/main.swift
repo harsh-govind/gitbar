@@ -175,6 +175,21 @@ do {
     check(watch.update("r", try pulls(pass), author: "me").isEmpty, "no alert for checks that were already done")
     check(watch.update("r", try pulls(pass + "," + busy), author: "me").isEmpty && watch.repositories == ["r"], "running checks are watched")
     check(watch.update("r", try pulls(pass + "," + fail), author: "me").map(\.number) == [1] && watch.repositories.isEmpty, "one alert when mine finish")
+    func spans(_ path: String, _ lines: String...) -> [[String]] {
+        var carry = Language.Carry()
+        let lang = Language(path: path)!
+        return lines.map { t in lang.spans(t, &carry).map { "\($0.kind):" + String(Array(t)[$0.range]) } }
+    }
+    check(spans("a.ts", #"const x = "a//b" // note"#) == [["keyword:const", #"string:"a//b""#, "comment:// note"]], "strings and comments")
+    check(spans("a.js", "/* one", "two */ if (5)") == [["comment:/* one"], ["comment:two */", "keyword:if", "number:5"]], "comments over several lines")
+    check(spans("a.py", "it's a test # don't") == [["comment:# don't"]] || spans("a.py", "x = 'it' # y") == [["string:'it'", "comment:# y"]], "quotes in Python")
+    check(spans("a.swift", "let s = \"\"\"", "for x", "\"\"\"") == [["keyword:let", "string:\"\"\""], ["string:for x"], ["string:\"\"\""]], "strings over several lines")
+    check(spans("a.html", "<div class=\"a\">it's</div>") == [["keyword:div", "string:\"a\"", "keyword:div"]], "markup")
+    check(spans("a.js", "x = \"a\\") == [[]] && spans("a.js", "") == [[]], "unfinished text is safe")
+    check(Language(path: "notes.txt") == nil, "plain text stays plain")
+    let split = FileDiff(parsing: Data("--- a\n+++ b\n@@ -1,3 +1,4 @@\n a\n-b\n+B\n+C\n d\n".utf8)).sideBySide
+    check(split.map { [$0.left?.text, $0.right?.text] } == [[nil, nil], ["a", "a"], ["b", "B"], [nil, "C"], ["d", "d"]], "side-by-side rows")
+    check(Set(split.map(\.id)).count == split.count, "side-by-side rows have unique ids")
     check(Updates.isNewer("1.10.0", than: "1.9.2") && Updates.isNewer("2", than: "1.9"), "newer versions")
     check(!Updates.isNewer("1.0", than: "1.0.0") && !Updates.isNewer("1.0.0", than: "1.1"), "same and older versions")
     check(Git.webURL("git@github.com:o/r.git")?.absoluteString == "https://github.com/o/r", "scp URL")

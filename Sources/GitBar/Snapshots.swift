@@ -48,6 +48,7 @@ extension AppDelegate {
             await shot("1-changes")
             if let d = s.diff, let l = d.lines.first(where: { $0.kind == .add }) { s.toggle(lines: [l.id]) }
             await shot("2-partial")
+            s.sideBySide = true; await shot("14-split"); s.sideBySide = false
             s.foldout = .repos; await shot("3-repos")
             s.foldout = .branches; await shot("4-branches")
             s.foldout = nil; s.sheet = .merge(.merge); await shot("5-merge")

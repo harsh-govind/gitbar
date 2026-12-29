@@ -29,12 +29,15 @@ GitBar needs macOS 14 or later, on Apple silicon or Intel. It also needs git, wh
 - **Repositories:** add one folder, or a parent folder to add every repository inside it. Clone, create, or publish to GitHub.
 - **All repositories:** see everything uncommitted, unpushed or out of date in one list, then fetch or pull it all at once.
 - **Changes:** commit whole files, blocks or single lines. Amend, undo, stash, ignore and discard. Discarded files go to the Trash.
+- **Diffs:** coloured code, in one column or side by side.
 - **Branches:** search, switch, create, rename and delete. Switching with uncommitted work asks whether to stash it or bring it along.
 - **Merging:** merge, squash or rebase, and see conflicts before you start. Then pick a side or edit, and continue or abort.
 - **History:** browse any branch. Revert, cherry-pick, reset, tag, or branch from a commit.
 - **At a glance:** the menu bar icon shows a dot, or a count, when a repository has uncommitted or unpushed work.
 - **Syncing:** fetch, pull, push and force push with lease.
 - **Pull requests:** list, check out and create them, see whether their checks passed, and get a notification when yours finish.
+
+![Comparing two versions side by side](docs/side-by-side.png)
 
 ![Resolving a merge conflict](docs/conflict.png)
 
@@ -67,7 +70,7 @@ There is no analytics, account or server. GitBar connects to your git remotes, t
 
 ## Not there yet
 
-Side-by-side diffs, syntax colouring, co-authors, and reordering commits by dragging. Contributions are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md).
+Co-authors, and resolving conflicts without an editor. Contributions are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
