@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.1.0
 
 - Resolve conflicts one by one in the app, keeping either side or both.
 - Hide whitespace changes in diffs.
