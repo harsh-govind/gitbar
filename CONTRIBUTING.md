@@ -27,6 +27,7 @@ Sources/
     Types/  Constants/  Services/  Support/
     Debug/          screenshots, in debug builds only
   SelfTest/         checks GitCore from start to finish
+  ReleaseTool/      signs updates
 ```
 
 SelfTest is a plain executable because XCTest needs Xcode. Debug builds can save a picture of each screen with `.build/debug/GitBar --snapshots <folder>`. This commits and merges in the selected repository, so use one you can throw away.
@@ -56,6 +57,10 @@ SelfTest is a plain executable because XCTest needs Xcode. Debug builds can save
 ## Releasing
 
 1. Change `VERSION` in `build.sh` and add an entry to `CHANGELOG.md`.
-2. Run `./build.sh release`, which creates a universal `dist/GitBar.zip`.
-3. Run `gh release create v<version> dist/GitBar.zip`.
+2. Run `./build.sh release`. It creates a universal `dist/GitBar.zip` and signs it in `dist/update.json`.
+3. Run `gh release create v<version> dist/GitBar.zip dist/update.json`. Installed copies read `update.json` from the latest release, so always include it.
 4. In [homebrew-tap](https://github.com/harsh-govind/homebrew-tap), set the new `version` in `Casks/gitbar.rb`, and `sha256` to the output of `shasum -a 256 dist/GitBar.zip`.
+
+Signing needs the maintainer's private key in `~/.gitbar/update-key`. Its public half is in `Updates.swift`. Never commit the private key. If it's lost, installed copies can't update themselves any more and people have to download the next version by hand.
+
+In a fork, run `swift run ReleaseTool create-key`, then put the key it prints in `Updates.swift`, along with your own addresses.

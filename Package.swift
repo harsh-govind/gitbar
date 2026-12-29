@@ -8,5 +8,6 @@ let package = Package(
         .target(name: "GitCore"),
         .executableTarget(name: "GitBar", dependencies: ["GitCore"]),
         .executableTarget(name: "SelfTest", dependencies: ["GitCore"]),
+        .executableTarget(name: "ReleaseTool", dependencies: ["GitCore"]),
     ]
 )

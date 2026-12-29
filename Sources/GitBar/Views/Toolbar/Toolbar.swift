@@ -30,12 +30,7 @@ struct Toolbar: View {
             }
             Spacer(minLength: 0)
             HStack(spacing: 4) {
-                if let v = store.update {
-                    Button("Update") { store.open(Updates.page) }
-                        .buttonStyle(.bordered)
-                        .controlSize(.small)
-                        .help("GitBar \(v) is available")
-                }
+                if let update = store.update { UpdateButton(update: update) }
                 Button {
                     store.pinned.toggle()
                 } label: {

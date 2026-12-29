@@ -20,7 +20,7 @@ Or download `GitBar.zip` from the [latest release](https://github.com/harsh-govi
 
 Either way, macOS blocks it the first time you open it, because the app isn't notarized by Apple. Go to **System Settings → Privacy & Security** and choose **Open Anyway**.
 
-To update, run `brew upgrade gitbar`, or download the new version. If you already have GitBar in Applications, add `--force` to the install command to let Homebrew take over.
+GitBar checks for a new version once a day. Click **Update** and it installs the new version and reopens. `brew upgrade gitbar` works too. If you already have GitBar in Applications, add `--force` to the install command to let Homebrew take over.
 
 If you'd rather not run a download you can't verify, build it yourself:
 
@@ -75,7 +75,7 @@ You can change ⌃⌥G in settings. Right-click the menu bar icon for Add Folder
 
 ## Privacy
 
-There is no analytics, account or server. GitBar connects to your git remotes, to GitHub through `gh` if you use it, and to GitHub once a day to look for a new version. You can turn that last one off in settings. While the window is open, it fetches the current repository about every 10 minutes.
+There is no analytics, account or server. GitBar connects to your git remotes, to GitHub through `gh` if you use it, and to GitHub once a day to look for a new version. You can turn that last one off in settings. Updates are signed, and GitBar refuses any that don't match. While the window is open, it fetches the current repository about every 10 minutes.
 
 ## Contributing
 

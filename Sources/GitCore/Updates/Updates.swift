@@ -2,38 +2,32 @@ import Foundation
 
 public enum Updates {
     public static let page = URL(string: "https://github.com/harsh-govind/gitbar/releases/latest")!
-    private static let api = URL(
-        string: "https://api.github.com/repos/harsh-govind/gitbar/releases/latest"
+    public static let feed = URL(
+        string: "https://github.com/harsh-govind/gitbar/releases/latest/download/"
     )!
+    public static let publicKey = "XMytuV4jy1bgRz7VeuVEQSGqSwIhVGW3iZGk4XwAdlw="
+    public static let archiveName = "GitBar.zip"
+    public static let manifestName = "update.json"
 
-    public static func latest() async throws -> String {
-        var r = URLRequest(
-            url: api,
+    public static func latest(from feed: URL = feed) async throws -> UpdateManifest {
+        var request = URLRequest(
+            url: feed.appendingPathComponent(manifestName),
             cachePolicy: .reloadIgnoringLocalCacheData,
             timeoutInterval: 20
         )
-        r.setValue("GitBar", forHTTPHeaderField: "User-Agent")
-        r.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
-        let (data, response) = try await URLSession.shared.data(for: r)
-        guard (response as? HTTPURLResponse)?.statusCode == 200 else {
-            throw GitError("GitHub didn't answer. Try again later.")
+        request.setValue("GitBar", forHTTPHeaderField: "User-Agent")
+        let (data, response) = try await URLSession.shared.data(for: request)
+        try check(response)
+        let manifest = try JSONDecoder().decode(UpdateManifest.self, from: data)
+        guard manifest.isSigned(by: publicKey) else {
+            throw GitError("The update isn't signed by GitBar's key, so it was refused.")
         }
-        struct Release: Decodable { let tag_name: String }
-        let tag = try JSONDecoder().decode(Release.self, from: data).tag_name
-        return tag.hasPrefix("v") ? String(tag.dropFirst()) : tag
+        return manifest
     }
 
-    public static func isNewer(_ a: String, than b: String) -> Bool {
-        func parts(_ s: String) -> [Int] {
-            s.split(separator: ".").map { Int($0.prefix(while: \.isNumber)) ?? 0 }
+    static func check(_ response: URLResponse) throws {
+        if let status = (response as? HTTPURLResponse)?.statusCode, status != 200 {
+            throw GitError("GitHub didn't answer. Try again later.")
         }
-        let x = parts(a)
-        let y = parts(b)
-        for i in 0..<max(x.count, y.count) {
-            let l = i < x.count ? x[i] : 0
-            let r = i < y.count ? y[i] : 0
-            if l != r { return l > r }
-        }
-        return false
     }
 }

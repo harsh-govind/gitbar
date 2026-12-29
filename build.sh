@@ -1,7 +1,7 @@
 #!/bin/sh
 set -e
 cd "$(dirname "$0")"
-VERSION=1.1.0
+VERSION=1.2.0
 APP=dist/GitBar.app
 
 rm -rf "$APP"
@@ -41,9 +41,10 @@ echo "Built $APP $VERSION"
 
 case "$1" in
   release)
-    rm -f dist/GitBar.zip
+    rm -f dist/GitBar.zip dist/update.json
     ditto -c -k --keepParent "$APP" dist/GitBar.zip
-    echo "Zipped dist/GitBar.zip" ;;
+    swift run -c release ReleaseTool sign dist/GitBar.zip "$VERSION" dist/update.json
+    echo "Zipped dist/GitBar.zip and signed dist/update.json" ;;
   install)
     pkill -x GitBar || true
     rm -rf /Applications/GitBar.app

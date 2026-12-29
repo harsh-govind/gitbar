@@ -16,6 +16,6 @@ body:
   - type: input
     attributes:
       label: Versions
-      placeholder: GitBar 1.1.0, macOS 15.2, git 2.50
+      placeholder: GitBar 1.2.0, macOS 15.2, git 2.50
     validations:
       required: true

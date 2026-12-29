@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.0
+
+- Update in one click: GitBar downloads the new version, checks its signature, and reopens.
+- A commit message you were typing is kept through an update.
+
 ## 1.1.0
 
 - Resolve conflicts one by one in the app, keeping either side or both.

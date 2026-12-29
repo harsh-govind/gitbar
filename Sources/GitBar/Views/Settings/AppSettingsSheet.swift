@@ -32,20 +32,7 @@ struct AppSettingsSheet: View {
                 }
             }
             HStack {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(store.version.map { "Version \($0)" } ?? "Development build")
-                    if let v = store.update {
-                        Button("Get version \(v)") { store.open(Updates.page) }.buttonStyle(.link)
-                    } else if let n = store.updateNote {
-                        Text(n)
-                    } else {
-                        Button("Check for updates") { store.checkForUpdate(now: true) }.buttonStyle(
-                            .link
-                        )
-                    }
-                }
-                .font(.caption)
-                .foregroundStyle(.secondary)
+                VersionInfo()
                 Spacer()
                 Button("Done") { store.sheet = nil }
                     .buttonStyle(.borderedProminent)

@@ -12,8 +12,8 @@
         }
 
         private func captureSettings() async {
-            print("latest release:", (try? await Updates.latest()) ?? "failed")
-            store.update = "9.9.9"
+            print("latest release:", (try? await Updates.latest())?.version ?? "failed")
+            store.update = UpdateManifest(version: "9.9.9", sha256: "", signature: "")
             store.sheet = .appSettings
             await capture("settings")
             store.update = nil

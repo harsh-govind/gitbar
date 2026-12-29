@@ -52,7 +52,7 @@ final class Store: ObservableObject {
     @Published var notice: String?
     @Published var busy: String?
     @Published var progress = ""
-    @Published var update: String?
+    @Published var update: UpdateManifest?
     @Published var updateNote: String?
 
     @Published var repo: Repo?
@@ -133,6 +133,7 @@ final class Store: ObservableObject {
     var git: Git { Git(repo?.path ?? "/") }
 
     init() {
+        restoreDrafts()
         restoreRepositories()
         loadBadges()
         checkForUpdate()

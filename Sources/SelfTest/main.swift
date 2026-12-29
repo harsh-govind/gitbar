@@ -23,6 +23,7 @@ do {
     try await testHighlighting(report, fixture)
     try await testSideBySide(report, fixture)
     try await testUpdates(report, fixture)
+    try await testUpdateInstall(report)
     try await testRewrites(report, fixture)
     try await testRewriteConflicts(report, fixture)
     try await testRepositories(report, fixture)

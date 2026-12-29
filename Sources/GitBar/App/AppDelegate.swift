@@ -38,8 +38,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         }
         #if DEBUG
             SnapshotRunner.startIfAsked(self)
+            UpdateRunner.startIfAsked(store)
         #endif
-        if store.repos.isEmpty || CommandLine.arguments.contains("--open") {
+        let isUpdated = CommandLine.arguments.contains(Relauncher.flag)
+        if isUpdated { store.say("GitBar is updated to \(store.version ?? "the latest version")") }
+        if store.repos.isEmpty || isUpdated || CommandLine.arguments.contains("--open") {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { self.show() }
         }
     }
