@@ -13,6 +13,7 @@ extension Store {
             c = nil
             file = selection.count == 1 ? status.files.first { $0.path == selection.first } : nil
         }
+        loadConflict(tab == .changes ? file : nil)
         guard let file else {
             diff = nil
             diffFile = nil

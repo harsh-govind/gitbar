@@ -16,7 +16,11 @@ struct ChangesDetail: View {
             VStack(spacing: 0) {
                 DiffHeader(file: f, diff: d)
                 if f.kind == .conflicted { ConflictBar(file: f) }
-                DiffBody(file: f, diff: d, commit: nil).id(f.path)
+                if f.kind == .conflicted, let conflict = store.conflictFile {
+                    ConflictEditor(file: f, conflict: conflict).id(f.path)
+                } else {
+                    DiffBody(file: f, diff: d, commit: nil).id(f.path)
+                }
             }
         } else {
             Color.clear

@@ -10,7 +10,7 @@ struct OperationBox: View {
             Text(
                 n == 0
                     ? "All conflicts are resolved."
-                    : "\(n) \(n == 1 ? "file has" : "files have") conflicts. Fix them in your editor, or choose a side."
+                    : "\(n) \(n == 1 ? "file has" : "files have") conflicts. Choose a side for each, or fix them in your editor."
             )
             .font(.callout)
             .foregroundStyle(.secondary)

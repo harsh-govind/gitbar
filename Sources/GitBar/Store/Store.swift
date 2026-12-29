@@ -76,6 +76,8 @@ final class Store: ObservableObject {
     @Published var diffFile: FileChange?
     @Published var diffColors: [Int: [CodeSpan]] = [:]
     @Published var diffRows: [DiffRow] = []
+    @Published var conflictFile: ConflictFile?
+    @Published var conflictChoices: [Int: ConflictChoice] = [:]
     @Published var summary = ""
     @Published var details = ""
     @Published var amending = false

@@ -10,6 +10,7 @@ do {
     try await testNewFileCommits(report, fixture)
     try await testUndoAndDiscard(report, fixture)
     try await testMerges(report, fixture)
+    try await testConflictBlocks(report)
     try await testRebases(report, fixture)
     try await testStashes(report, fixture)
     try await testSync(report, fixture)

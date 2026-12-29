@@ -40,8 +40,14 @@
                 store.integrate(branch, .merge)
             }
             await capture("conflict")
+            if let block = store.conflictFile?.blocks.first { store.choose(.both, for: block) }
+            await capture("conflict-chosen")
             store.askAbort()
             await capture("confirm")
+            store.sheet = nil
+            if let file = store.conflicts.first { store.saveConflict(file) }
+            await capture("conflict-resolved")
+            print("resolved:", store.conflicts.isEmpty, store.operation?.rawValue ?? "-")
         }
     }
 #endif
