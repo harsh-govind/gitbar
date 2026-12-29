@@ -159,6 +159,22 @@ do {
     check(try await g.status().upstream == "origin/remote-only", "check out a remote branch")
     check(await g.recentBranches().first == "remote-only", "recent branches")
 
+    func pulls(_ a: String, _ b: String = "") throws -> [PullRequest] {
+        func pr(_ n: Int, _ who: String, _ checks: String) -> String {
+            #"{"number":\#(n),"title":"T","headRefName":"b","isDraft":false,"url":"https://x","author":{"login":"\#(who)"},"statusCheckRollup":[\#(checks)]}"#
+        }
+        return try JSONDecoder().decode([PullRequest].self, from: Data("[\(pr(1, "me", a)),\(pr(2, "other", a))\(b)]".utf8))
+    }
+    let pass = #"{"name":"build","status":"COMPLETED","conclusion":"SUCCESS","startedAt":"2026-01-01T00:00:00Z"}"#
+    let busy = #"{"name":"lint","status":"IN_PROGRESS","conclusion":"","startedAt":"2026-01-01T00:00:00Z"}"#
+    let fail = #"{"context":"deploy","state":"FAILURE"}"#
+    let rerun = #"{"name":"build","status":"COMPLETED","conclusion":"FAILURE","startedAt":"2025-12-31T00:00:00Z"}"#
+    check(try pulls("")[0].checks.state == .none && pulls(pass)[0].checks.state == .passed && pulls(pass + "," + busy)[0].checks.state == .running, "check states")
+    check(try pulls(pass + "," + fail)[0].checks.failed == ["deploy"] && pulls(pass + "," + rerun)[0].checks.state == .passed, "failed checks and re-runs")
+    var watch = CheckWatch()
+    check(watch.update("r", try pulls(pass), author: "me").isEmpty, "no alert for checks that were already done")
+    check(watch.update("r", try pulls(pass + "," + busy), author: "me").isEmpty && watch.repositories == ["r"], "running checks are watched")
+    check(watch.update("r", try pulls(pass + "," + fail), author: "me").map(\.number) == [1] && watch.repositories.isEmpty, "one alert when mine finish")
     check(Updates.isNewer("1.10.0", than: "1.9.2") && Updates.isNewer("2", than: "1.9"), "newer versions")
     check(!Updates.isNewer("1.0", than: "1.0.0") && !Updates.isNewer("1.0.0", than: "1.1"), "same and older versions")
     check(Git.webURL("git@github.com:o/r.git")?.absoluteString == "https://github.com/o/r", "scp URL")

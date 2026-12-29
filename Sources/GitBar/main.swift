@@ -34,6 +34,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         item.button?.sendAction(on: [.leftMouseDown, .rightMouseDown])
         buildPanel()
 
+        CheckNotifier.shared.start()
         HotKey.shared.action = { [weak self] in
             guard let self else { return }
             if panel.isVisible && panel.isKeyWindow { hide() } else { show() }

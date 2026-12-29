@@ -36,6 +36,14 @@ extension AppDelegate {
             s.sheet = .appSettings; await shot("0-settings"); s.update = nil; s.sheet = nil
             s.openOverview(); s.fetchAll(); await shot("11-overview")
             s.pullAll(); await shot("12-overview-pulled"); s.overview = false
+            func check(_ n: String, _ c: String) -> String { #"{"name":"\#(n)","status":"\#(c.isEmpty ? "QUEUED" : "COMPLETED")","conclusion":"\#(c)"}"# }
+            let demo = [("Add hourly forecast", check("test", "SUCCESS")), ("Cache API responses", check("test", "FAILURE")), ("Update dependencies", check("test", ""))].enumerated().map {
+                #"{"number":\#(14 - $0.offset),"title":"\#($0.element.0)","headRefName":"b","isDraft":false,"url":"https://github.com","author":{"login":"demo"},"statusCheckRollup":[\#($0.element.1)]}"#
+            }.joined(separator: ",")
+            s.webURL = URL(string: "https://github.com/demo/demo"); s.foldout = .branches; s.showsPullRequests = true
+            try? await Task.sleep(for: .seconds(2))
+            s.pullRequestError = nil; s.pullRequests = try? JSONDecoder().decode([PullRequest].self, from: Data("[\(demo)]".utf8))
+            await shot("13-pulls"); s.webURL = nil; s.showsPullRequests = false; s.foldout = nil
             s.selection = ["src/forecast.js"]
             await shot("1-changes")
             if let d = s.diff, let l = d.lines.first(where: { $0.kind == .add }) { s.toggle(lines: [l.id]) }

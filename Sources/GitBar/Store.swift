@@ -69,6 +69,13 @@ final class Store: ObservableObject {
     @Published var checksUpdates = UserDefaults.standard.object(forKey: "checksUpdates") as? Bool ?? true {
         didSet { UserDefaults.standard.set(checksUpdates, forKey: "checksUpdates") }
     }
+    @Published var notifiesChecks = UserDefaults.standard.object(forKey: "notifiesChecks") as? Bool ?? true {
+        didSet { UserDefaults.standard.set(notifiesChecks, forKey: "notifiesChecks"); if !notifiesChecks { checkWatch = CheckWatch() } }
+    }
+    var checkWatch = CheckWatch()
+    var checksExpected: [String: Date] = [:]
+    var lastCheckLook: [String: Date] = [:]
+    var gitHubLogin: String?
     /// A release newer than this app.
     @Published var update: String?
     @Published var updateNote: String?
@@ -109,6 +116,7 @@ final class Store: ObservableObject {
     @Published var fetching = false
     @Published var pullRequests: [PullRequest]?
     @Published var pullRequestError: String?
+    @Published var showsPullRequests = false
 
     // Changes
     @Published var excluded: Set<String> = []
@@ -161,6 +169,9 @@ final class Store: ObservableObject {
         }
         t.tolerance = 30
         RunLoop.main.add(t, forMode: .common)
+        let c = Timer(timeInterval: 60, repeats: true) { [weak self] _ in MainActor.assumeIsolated { self?.pollChecks() } }
+        c.tolerance = 15
+        RunLoop.main.add(c, forMode: .common)
     }
 
     // MARK: Repositories
@@ -310,6 +321,7 @@ final class Store: ObservableObject {
             partial = partial.filter { paths.contains($0.key) }
             let kept = selection.intersection(paths)
             if kept.isEmpty, let f = status.files.first { selection = [f.path] } else if kept != selection { selection = kept }
+            if panelVisible { lookForChecks() }
             await loadHistory()
             if tab == .changes { loadDiff() }
             if panelVisible, name != nil, busy == nil, Date().timeIntervalSince(fetched ?? .distantPast) > 600 { backgroundFetch() }
@@ -574,7 +586,7 @@ final class Store: ObservableObject {
         let g = git, r = repo
         pullRequestError = nil
         Task {
-            do { let p = try await g.pullRequests(); if repo == r { pullRequests = p } }
+            do { let p = try await g.pullRequests(); if repo == r { await received(p, for: g.root) } }
             catch { if repo == r { pullRequestError = error.localizedDescription } }
         }
     }
@@ -627,6 +639,7 @@ final class Store: ObservableObject {
             let p = self.onProgress
             self.perform(force ? "Force pushing" : "Pushing") {
                 try await $0.push(name, upstream: up, remote: remote, force: force, p)
+                if self.isGitHub { self.checksExpected[$0.root] = Date().addingTimeInterval(300) }
                 self.say("Pushed \(name)"); then?()
             }
         }

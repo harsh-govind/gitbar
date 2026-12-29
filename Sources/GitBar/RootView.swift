@@ -432,10 +432,21 @@ struct RepoFoldout: View {
     }
 }
 
+struct ChecksIcon: View {
+    let checks: Checks
+    var body: some View {
+        let (icon, color): (String, Color) = switch checks.state {
+        case .passed: ("checkmark.circle.fill", .green)
+        case .failed: ("xmark.circle.fill", .red)
+        default: ("clock", .orange)
+        }
+        if checks.state != .none { Image(systemName: icon).foregroundStyle(color).help(checks.summary).accessibilityLabel("Checks: \(checks.summary)") }
+    }
+}
+
 struct BranchFoldout: View {
     @EnvironmentObject var store: Store
     @LocalState private var query = ""
-    @LocalState private var showPRs = false
 
     private func match(_ b: Branch) -> Bool { query.isEmpty || b.name.localizedCaseInsensitiveContains(query) }
     private var locals: [Branch] { store.branches.filter { !$0.isRemote && match($0) } }
@@ -450,10 +461,10 @@ struct BranchFoldout: View {
     var body: some View {
         VStack(spacing: 0) {
             if store.isGitHub {
-                Picker("", selection: $showPRs) { Text("Branches").tag(false); Text("Pull requests").tag(true) }
+                Picker("", selection: $store.showsPullRequests) { Text("Branches").tag(false); Text("Pull requests").tag(true) }
                     .pickerStyle(.segmented).labelsHidden().padding([.horizontal, .top], 10)
             }
-            if showPRs { pulls } else { list }
+            if store.showsPullRequests && store.isGitHub { pulls } else { list }
         }
     }
 
@@ -529,11 +540,18 @@ struct BranchFoldout: View {
                         LazyVStack(spacing: 1) {
                             ForEach(prs) { p in
                                 Row(action: { store.perform("Checking out #\(p.number)") { try await $0.checkoutPR(p.number) } }) {
-                                    VStack(alignment: .leading, spacing: 2) {
-                                        Text(p.title).lineLimit(2)
-                                        Text("#\(p.number) by \(p.author.login)\(p.isDraft ? " · Draft" : "")").font(.caption).foregroundStyle(.secondary)
+                                    HStack(spacing: 10) {
+                                        VStack(alignment: .leading, spacing: 2) {
+                                            Text(p.title).lineLimit(2)
+                                            Text("#\(p.number) by \(p.author.login)\(p.isDraft ? " · Draft" : "")").font(.caption).foregroundStyle(.secondary)
+                                        }
+                                        Spacer(minLength: 4)
+                                        ChecksIcon(checks: p.checks)
                                     }
-                                }.contextMenu { if let u = URL(string: p.url) { Button("View on GitHub") { store.open(u) } } }
+                                }.contextMenu {
+                                    if let u = URL(string: p.url) { Button("View on GitHub") { store.open(u) } }
+                                    if p.checks.state != .none, let u = URL(string: p.url + "/checks") { Button("View checks") { store.open(u) } }
+                                }
                             }
                         }.padding(8)
                     }
