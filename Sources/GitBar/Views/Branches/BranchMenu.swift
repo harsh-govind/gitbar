@@ -39,7 +39,7 @@ struct BranchMenu: View {
         Divider()
         if !branch.isRemote { Button("Rename…") { store.sheet = .rename(branch) } }
         Button("Delete…", role: .destructive) { store.sheet = .deleteBranch(branch) }.disabled(
-            branch.isHead
+            branch.isHead || branch.worktree != nil
         )
     }
 }

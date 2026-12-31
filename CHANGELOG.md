@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.1
+
+- Choosing a branch that's checked out in another worktree opens that worktree instead of showing an error.
+- A branch that's checked out in another worktree can't be deleted.
+
 ## 1.2.0
 
 - Update in one click: GitBar downloads the new version, checks its signature, and reopens.

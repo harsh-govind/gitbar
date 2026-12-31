@@ -18,6 +18,7 @@ do {
     try await testStashes(report, fixture)
     try await testSync(report, fixture)
     try await testRemoteBranches(report, fixture)
+    try await testWorktrees(report, fixture)
     try await testChecks(report, fixture)
     try await testDiffOptions(report)
     try await testHighlighting(report, fixture)

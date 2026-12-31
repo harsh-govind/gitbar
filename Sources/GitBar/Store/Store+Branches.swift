@@ -11,7 +11,22 @@ extension Store {
     func switchTo(_ b: Branch) {
         foldout = nil
         guard !b.isHead else { return }
+        if let path = b.worktree {
+            openWorktree(path, of: b)
+            return
+        }
         if status.files.isEmpty { checkout(b) } else { sheet = .switching(b) }
+    }
+
+    private func openWorktree(_ path: String, of b: Branch) {
+        guard Repo(path: path).exists else {
+            error =
+                "\(b.name) is checked out in \(path), but that folder is missing. If you deleted it, run: git worktree prune"
+            return
+        }
+        error = nil
+        register([path])
+        say("\(b.name) is checked out in \(Repo(path: path).name)")
     }
 
     func checkout(_ b: Branch, stashFirst: Bool = false) {

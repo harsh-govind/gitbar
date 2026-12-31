@@ -5,6 +5,7 @@ public struct Branch: Identifiable, Hashable, Sendable {
     public var name: String
     public var isRemote: Bool
     public var isHead: Bool
+    public var worktree: String?
     public var upstream: String?
     public var upstreamRemote: String?
     public var upstreamRef: String?

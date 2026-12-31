@@ -4,27 +4,29 @@ extension Git {
     public func branches() async throws -> [Branch] {
         let f = [
             "%(refname)", "%(HEAD)", "%(upstream:short)", "%(upstream:remotename)",
-            "%(upstream:remoteref)", "%(committerdate:unix)", "%(symref)", "%(contents:subject)",
+            "%(upstream:remoteref)", "%(committerdate:unix)", "%(symref)", "%(worktreepath)",
+            "%(contents:subject)",
         ]
         let r = try await run([
             "for-each-ref", "--sort=-committerdate", "--format=" + f.joined(separator: "%1f"),
             "refs/heads", "refs/remotes",
         ])
         return r.text.split(separator: "\n").compactMap { row in
-            let c = row.split(separator: "\u{1f}", maxSplits: 7, omittingEmptySubsequences: false)
+            let c = row.split(separator: "\u{1f}", maxSplits: 8, omittingEmptySubsequences: false)
                 .map(String.init)
-            guard c.count == 8, c[6].isEmpty else { return nil }
+            guard c.count == 9, c[6].isEmpty else { return nil }
             let remote = c[0].hasPrefix("refs/remotes/")
             return Branch(
                 ref: c[0],
                 name: String(c[0].dropFirst(remote ? 13 : 11)),
                 isRemote: remote,
                 isHead: c[1] == "*",
+                worktree: c[1] == "*" || c[7].isEmpty ? nil : c[7],
                 upstream: c[2].isEmpty ? nil : c[2],
                 upstreamRemote: c[3].isEmpty ? nil : c[3],
                 upstreamRef: c[4].isEmpty ? nil : c[4],
                 date: Date(timeIntervalSince1970: Double(c[5]) ?? 0),
-                subject: c[7]
+                subject: c[8]
             )
         }
     }

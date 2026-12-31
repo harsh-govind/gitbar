@@ -1,7 +1,7 @@
 #!/bin/sh
 set -e
 cd "$(dirname "$0")"
-VERSION=1.2.0
+VERSION=1.2.1
 APP=dist/GitBar.app
 
 rm -rf "$APP"
